@@ -49,7 +49,7 @@ type streamDoc struct {
         _id:map[_data:826306F004000000032B022C0100296E5A1004EC0A378B4B3044C28DF4F18548BC3974463C5F6964003C6462746573746170702D6262346334636462342D6A687A6C7A000004]
         clusterTime:{1661399044 3}
         documentKey:map[_id:dbtestapp-bb4c4cdb4-jhzlz]
-        ns:map[coll:ngapid db:sdcore]
+        ns:map[coll:ngapid db:tossi]
         operationType:insert
         fullDocument:map[_id:dbtestapp-bb4c4cdb4-jhzlz expireAt:1661399064504 podId:dbtestapp-bb4c4cdb4-jhzlz time:1661399044 type:keepalive]
     ]
@@ -58,7 +58,7 @@ map[
         _id:map[_data:826306FE49000000012B022C0100296E5A10045287202787774B43958F3929CFD344D0463C5F6964003C6462746573746170702D3862396634383866372D6337347366000004]
         clusterTime:{1661402697 1}
         documentKey:map[_id:dbtestapp-8b9f488f7-c74sf]
-        ns:map[coll:ngapid db:sdcore]
+        ns:map[coll:ngapid db:tossi]
         operationType:update
         updateDescription:map[removedFields:[] updatedFields:map[expireAt:1661402717758 time:1661402697]]
    ]
@@ -67,7 +67,7 @@ map[
         _id:map[_data:82630701E5000000012B022C0100296E5A10045287202787774B43958F3929CFD344D0463C5F6964003C6462746573746170702D3862396634383866372D6E64327470000004]
         clusterTime:{1661403621 1}
         documentKey:map[_id:dbtestapp-8b9f488f7-nd2tp]
-        ns:map[coll:ngapid db:sdcore]
+        ns:map[coll:ngapid db:tossi]
         operationType:delete
    ]
 
@@ -76,7 +76,7 @@ map[
         clusterTime:{1661468480 11}
         documentKey:map[_id:chunkid-11568]
         fullDocument:map[_id:chunkid-11568 podId:dbtestapp-8644b5b7d6-qdk54 type:chunk]
-        ns:map[coll:ngapid db:sdcore]
+        ns:map[coll:ngapid db:tossi]
         operationType:insert]
 
 
@@ -84,7 +84,7 @@ map[
         _id:map[_data:8263085773000000022B022C0100296E5A1004E23062383C624633BDEE5B9B5FEAB2B8463C5F6964003C6368756E6B69642D38333332000004]
         clusterTime:{1661491059 2}
         documentKey:map[_id:chunkid-8332]
-        ns:map[coll:ngapid db:sdcore]
+        ns:map[coll:ngapid db:tossi]
         operationType:update
         updateDescription:map[removedFields:[] updatedFields:map[podId:dbtestapp-6dc68f9f68-7fwj8]]]
 

@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nudr_DR "github.com/omec-project/openapi/Nudr_DR"
+import Nudr_DR "github.com/Shiva-Marshall/Tossi-libs/openapi/Nudr_DR"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:
@@ -422,9 +422,3 @@ tokenSource := oauth2cfg.TokenSource(createContext(httpClient), &token)
 auth := context.WithValue(oauth2.NoContext, Nudr_DR.ContextOAuth2, tokenSource)
 r, err := client.Service.Operation(auth, args)
 ```
-
-
-## Author
-
-Aether SD-Core team
-dev@lists.aetherproject.org

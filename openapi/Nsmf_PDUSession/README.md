@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nsmf_PDUSession "github.com/omec-project/openapi/Nsmf_PDUSession"
+import Nsmf_PDUSession "github.com/Shiva-Marshall/Tossi-libs/openapi/Nsmf_PDUSession"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:
@@ -137,9 +137,3 @@ tokenSource := oauth2cfg.TokenSource(createContext(httpClient), &token)
 auth := context.WithValue(oauth2.NoContext, Nsmf_PDUSession.ContextOAuth2, tokenSource)
 r, err := client.Service.Operation(auth, args)
 ```
-
-
-## Author
-
-Aether SD-Core team
-dev@lists.aetherproject.org

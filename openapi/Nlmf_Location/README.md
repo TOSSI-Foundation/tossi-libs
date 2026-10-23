@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nlmf_Location "github.com/omec-project/openapi/Nlmf_Location"
+import Nlmf_Location "github.com/Shiva-Marshall/Tossi-libs/openapi/Nlmf_Location"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:
@@ -135,9 +135,3 @@ tokenSource := oauth2cfg.TokenSource(createContext(httpClient), &token)
 auth := context.WithValue(oauth2.NoContext, Nlmf_Location.ContextOAuth2, tokenSource)
 r, err := client.Service.Operation(auth, args)
 ```
-
-
-## Author
-
-Aether SD-Core team
-dev@lists.aetherproject.org

@@ -30,7 +30,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nlmf_Broadcast "github.com/omec-project/openapi/Nlmf_Broadcast"
+import Nlmf_Broadcast "github.com/Shiva-Marshall/Tossi-libs/openapi/Nlmf_Broadcast"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:
@@ -93,9 +93,3 @@ Class | Method | HTTP request | Description
 ## Documentation For Authorization
 
 Endpoints do not require authorization.
-
-
-## Author
-
-Aether SD-Core team
-dev@lists.aetherproject.org

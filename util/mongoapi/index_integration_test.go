@@ -170,7 +170,7 @@ func TestEnsureIndexRepairsTheSameKeyUnderAnotherName(t *testing.T) {
 // TestEnsureIndexRepairsAUniqueIndexIntoAPartialOne exercises the repair this
 // package exists for, on the shape that motivated it. A caller that writes a
 // placeholder value into an indexed field for the records it never looks up —
-// omec-project/amf stores ranUeNgapId 0 and ranId "" for a UE with no RAN
+// AMF stores ranUeNgapId 0 and ranId "" for a UE with no RAN
 // association — cannot have a plain unique index over those fields, because the
 // second such document collides with the first. Restricting the same index to
 // the records the query does seek is the fix, and EnsureIndex has to be able to

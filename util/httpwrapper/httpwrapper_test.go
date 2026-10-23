@@ -10,11 +10,11 @@ import (
 	"testing"
 )
 
-const testLocation = "https://aetherproject.org/"
+const testLocation = "https://tossi.local/"
 
 func TestNewRequest(t *testing.T) {
 	req, err := http.NewRequestWithContext(context.Background(),
-		"GET", "http://localhost:8080?name=Aether&location=USA", nil)
+		"GET", "http://localhost:8080?name=TOSSI&location=USA", nil)
 	if err != nil {
 		t.Errorf("TestNewRequest error: %+v", err)
 	}
@@ -25,8 +25,8 @@ func TestNewRequest(t *testing.T) {
 		t.Errorf("Header.Get(\"Location\") = %q, want %q", got, testLocation)
 	}
 
-	if got := request.Query.Get("name"); got != "Aether" {
-		t.Errorf("Query.Get(\"name\") = %q, want %q", got, "Aether")
+	if got := request.Query.Get("name"); got != "TOSSI" {
+		t.Errorf("Query.Get(\"name\") = %q, want %q", got, "TOSSI")
 	}
 
 	if got := request.Query.Get("location"); got != "USA" {
@@ -40,16 +40,16 @@ func TestNewRequest(t *testing.T) {
 
 func TestNewResponse(t *testing.T) {
 	response := NewResponse(http.StatusCreated, map[string][]string{
-		"Location": {"https://aetherproject.org/"},
-		"Refresh":  {"url=https://docs.sd-core.opennetworking.org"},
+		"Location": {"https://tossi.local/"},
+		"Refresh":  {"url=https://docs.tossi.local"},
 	}, 1000)
 
-	if got := response.Header.Get("Location"); got != "https://aetherproject.org/" {
-		t.Errorf("Header.Get(\"Location\") = %q, want %q", got, "https://aetherproject.org/")
+	if got := response.Header.Get("Location"); got != "https://tossi.local/" {
+		t.Errorf("Header.Get(\"Location\") = %q, want %q", got, "https://tossi.local/")
 	}
 
-	if got := response.Header.Get("Refresh"); got != "url=https://docs.sd-core.opennetworking.org" {
-		t.Errorf("Header.Get(\"Refresh\") = %q, want %q", got, "url=https://docs.sd-core.opennetworking.org")
+	if got := response.Header.Get("Refresh"); got != "url=https://docs.tossi.local" {
+		t.Errorf("Header.Get(\"Refresh\") = %q, want %q", got, "url=https://docs.tossi.local")
 	}
 
 	if got := response.Body; got != 1000 {

@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Npcf_PolicyAuthorization "github.com/omec-project/openapi/Npcf_PolicyAuthorization"
+import Npcf_PolicyAuthorization "github.com/Shiva-Marshall/Tossi-libs/openapi/Npcf_PolicyAuthorization"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:
@@ -134,9 +134,3 @@ tokenSource := oauth2cfg.TokenSource(createContext(httpClient), &token)
 auth := context.WithValue(oauth2.NoContext, Npcf_PolicyAuthorization.ContextOAuth2, tokenSource)
 r, err := client.Service.Operation(auth, args)
 ```
-
-
-## Author
-
-Aether SD-Core team
-dev@lists.aetherproject.org

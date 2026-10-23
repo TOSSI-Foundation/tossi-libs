@@ -3,7 +3,6 @@ Copyright (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/omec-project/openapi/badge)](https://scorecard.dev/viewer/?uri=github.com/omec-project/openapi)
 
 ## Overview
 
@@ -26,7 +25,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import openapi "github.com/omec-project/openapi"
+import openapi "github.com/Shiva-Marshall/Tossi-libs/openapi"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:
@@ -123,8 +122,3 @@ Each of these functions takes a value of the given basic type and returns a poin
 * `PtrFloat64`
 * `PtrString`
 * `PtrTime`
-
-## Author
-
-Aether SD-Core team
-dev@lists.aetherproject.org

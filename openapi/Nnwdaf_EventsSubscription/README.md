@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nnwdaf_EventsSubscription "github.com/omec-project/openapi/Nnwdaf_EventsSubscription"
+import Nnwdaf_EventsSubscription "github.com/Shiva-Marshall/Tossi-libs/openapi/Nnwdaf_EventsSubscription"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:
@@ -128,9 +128,3 @@ tokenSource := oauth2cfg.TokenSource(createContext(httpClient), &token)
 auth := context.WithValue(oauth2.NoContext, Nnwdaf_EventsSubscription.ContextOAuth2, tokenSource)
 r, err := client.Service.Operation(auth, args)
 ```
-
-
-## Author
-
-Aether SD-Core team
-dev@lists.aetherproject.org
