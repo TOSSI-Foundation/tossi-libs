@@ -24,7 +24,7 @@ files() {
 if [ -f Dockerfile ]; then
 	sed -i -E \
 		-e "s#(org\.opencontainers\.image\.description=)\"Aether 5G Core ([^\"]*)\"#\1\"TOSSI Core \2\"#" \
-		-e "s#(org\.opencontainers\.image\.authors=)\"[^\"]*\"#\1\"TOSSI Core team\"#" \
+		-e '/org\.opencontainers\.image\.authors=/d' \
 		-e "s#(org\.opencontainers\.image\.vendor=)\"[^\"]*\"#\1\"TOSSI\"#" \
 		-e "s#(org\.opencontainers\.image\.documentation=)\"[^\"]*\"#\1\"\$\{VCS_URL\}\"#" \
 		Dockerfile
@@ -38,11 +38,11 @@ if [ -f Makefile ]; then
 		Makefile
 fi
 
-# 3. Generated API headers in Go files
+# 3. Generated API headers in Go files: drop the upstream author and contact
+#    lines (no TOSSI credit is added to files we did not write)
 files 'Aether SD-Core team|dev@lists\.aetherproject\.org' | xargs -0 -r sed -i -E \
-	-e '/SPDX-FileCopyrightText/b' \
-	-e 's#Authors: Aether SD-Core team#Authors: TOSSI Core team#' \
-	-e '/^[[:space:]]*\*?[[:space:]]*Contact: dev@lists\.aetherproject\.org[[:space:]]*$/d'
+	-e '/^[[:space:]]*\*?[[:space:]]*Contact: dev@lists\.aetherproject\.org[[:space:]]*$/d' \
+	-e '/^Authors: Aether SD-Core team$/{N;/\n$/d;s/^[^\n]*\n//}'
 
 # 4. Test fixture hostnames
 files '[a-z0-9-]+\.aether\.org' | xargs -0 -r sed -i -E \
