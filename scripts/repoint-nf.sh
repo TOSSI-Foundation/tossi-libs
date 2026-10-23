@@ -9,7 +9,7 @@
 #   2. drops the four omec-project requirements from go.mod
 #   3. requires Tossi-libs at the given version (default: latest tag), or
 #      replaces it with a local checkout when --local is given
-#   4. runs `go mod tidy` (needs Go >= 1.26)
+#   4. re-sorts imports with gofmt and runs `go mod tidy` (needs Go >= 1.26)
 set -euo pipefail
 
 M=github.com/Shiva-Marshall/Tossi-libs
@@ -24,6 +24,9 @@ grep -rlIZ --include='*.go' 'github.com/omec-project/' "$nf" | xargs -0 -r sed -
 	-e "s#github.com/omec-project/util#$M/util#g"
 
 sed -i -E '/^[[:space:]]*(require[[:space:]]+)?github\.com\/omec-project\/(openapi\/v2|nas\/v2|ngap\/v2|util)[[:space:]]+v/d' "$nf/go.mod"
+
+# Uppercase module path sorts differently, so re-sort imports
+git -C "$nf" ls-files -z '*.go' | (cd "$nf" && xargs -0 -r gofmt -w)
 
 cd "$nf"
 case "$mode" in
