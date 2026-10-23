@@ -1,0 +1,15 @@
+Tossi-libs
+
+This product includes the openapi, nas, ngap and util libraries from the
+Aether SD-Core project (https://github.com/omec-project).
+Copyright 2021 Open Networking Foundation
+Copyright 2024-present Intel Corporation
+
+The original copyright notices are kept in each source file and in
+nas/NOTICE.txt, ngap/NOTICE.txt and util/NOTICE.txt.
+
+Parts of that software were originally developed by free5GC
+(https://www.free5gc.org/).
+Copyright 2019 free5GC.org.
+
+Licensed under the Apache License, Version 2.0. See LICENSES/Apache-2.0.txt.
