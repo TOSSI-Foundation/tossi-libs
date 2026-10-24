@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
 # SPDX-License-Identifier: Apache-2.0
-#
+
 # repoint-nf.sh <nf-dir> [<tossi-libs-version> | --local <tossi-libs-dir>]
 #
 # Switches an SD-Core network function (amf, smf, nrf, ...) from the

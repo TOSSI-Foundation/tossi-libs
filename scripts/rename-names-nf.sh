@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
 # SPDX-License-Identifier: Apache-2.0
-#
+
 # rename-names-nf.sh <nf-dir>
 #
 # Renames SD-Core runtime names to TOSSI names in an NF:

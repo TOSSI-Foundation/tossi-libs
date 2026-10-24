@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
 # SPDX-License-Identifier: Apache-2.0
-#
+
 # rebrand-nf.sh <nf-dir>
 #
 # Replaces Aether / SD-Core product branding in an SD-Core network function
