@@ -5,7 +5,10 @@ package models
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
+
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 // A SenF profile (TS 29.510 V20.1.0: NF type SENF, service nsenf-sensing,
@@ -43,5 +46,49 @@ func TestSenfProfile(t *testing.T) {
 	var bad NFType
 	if err := json.Unmarshal([]byte(`"SENFX"`), &bad); err == nil {
 		t.Fatal("unknown NF type accepted")
+	}
+}
+
+func TestSenfInfoBSONKeepsJSONForm(t *testing.T) {
+	var in SenfInfo
+	src := `{"serviceArea":[{"shape":"POINT_UNCERTAINTY_CIRCLE","point":{"lat":48.1,"lon":11.6},"uncertainty":1500},` +
+		`{"shape":"POLYGON","pointList":[{"lat":48,"lon":11},{"lat":48,"lon":11.1},{"lat":48.1,"lon":11}]}]}`
+	if err := json.Unmarshal([]byte(src), &in); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := bson.Marshal(struct {
+		SenfInfo *SenfInfo `bson:"senfinfo"`
+	}{&in})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// stored form: the JSON attribute names, one document per area
+	var doc bson.M
+	if err = bson.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	j, err := json.Marshal(doc["senfinfo"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored, want any
+	if err = json.Unmarshal(j, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal([]byte(src), &want); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(stored, want) {
+		t.Fatalf("stored %s", j)
+	}
+	// and back
+	var out struct {
+		SenfInfo *SenfInfo `bson:"senfinfo"`
+	}
+	if err = bson.Unmarshal(raw, &out); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(out.SenfInfo, &in) {
+		t.Fatalf("round trip %+v", out.SenfInfo)
 	}
 }

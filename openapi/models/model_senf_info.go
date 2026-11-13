@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 
 	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 // checks if the SenfInfo type satisfies the MappedNullable interface at compile time
@@ -67,6 +68,36 @@ func (o SenfInfo) ToMap() (map[string]any, error) {
 		toSerialize["serviceArea"] = o.ServiceArea
 	}
 	return toSerialize, nil
+}
+
+// MarshalBSON stores SenfInfo in its TS 29.510 JSON form. The default BSON
+// coding of the GeographicArea oneOf wrapper keeps the Go field layout
+// (one key per shape), which a JSON decoder of the stored document, such
+// as NRF discovery, cannot read back.
+func (o SenfInfo) MarshalBSON() ([]byte, error) {
+	j, err := json.Marshal(o)
+	if err != nil {
+		return nil, err
+	}
+	var d bson.D
+	if err := bson.UnmarshalExtJSON(j, false, &d); err != nil {
+		return nil, err
+	}
+	return bson.Marshal(d)
+}
+
+// UnmarshalBSON reads what MarshalBSON stores.
+func (o *SenfInfo) UnmarshalBSON(data []byte) error {
+	var d bson.D
+	if err := bson.Unmarshal(data, &d); err != nil {
+		return err
+	}
+	j, err := bson.MarshalExtJSON(d, false, false)
+	if err != nil {
+		return err
+	}
+	*o = SenfInfo{}
+	return json.Unmarshal(j, o)
 }
 
 type NullableSenfInfo struct {

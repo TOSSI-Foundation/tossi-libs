@@ -106,6 +106,7 @@ type NFProfileDiscovery struct {
 	NfServiceList                    *map[string]NFService             `json:"nfServiceList,omitempty" yaml:"nfServiceList,omitempty"`
 	DefaultNotificationSubscriptions []DefaultNotificationSubscription `json:"defaultNotificationSubscriptions,omitempty" yaml:"defaultNotificationSubscriptions,omitempty"`
 	LmfInfo                          *LmfInfo                          `json:"lmfInfo,omitempty" yaml:"lmfInfo,omitempty"`
+	SenfInfo                         *SenfInfo                         `json:"senfInfo,omitempty" yaml:"senfInfo,omitempty"`
 	GmlcInfo                         *GmlcInfo                         `json:"gmlcInfo,omitempty" yaml:"gmlcInfo,omitempty"`
 	SnpnList                         []PlmnIdNid                       `json:"snpnList,omitempty" yaml:"snpnList,omitempty"`
 	NfSetIdList                      []string                          `json:"nfSetIdList,omitempty" yaml:"nfSetIdList,omitempty"`
@@ -2002,6 +2003,34 @@ func (o *NFProfileDiscovery) SetLmfInfo(v LmfInfo) {
 	o.LmfInfo = &v
 }
 
+// GetSenfInfo returns the SenfInfo field value if set, zero value otherwise.
+func (o *NFProfileDiscovery) GetSenfInfo() SenfInfo {
+	if o == nil || openapi.IsNil(o.SenfInfo) {
+		var ret SenfInfo
+		return ret
+	}
+	return *o.SenfInfo
+}
+
+// GetSenfInfoOk returns a tuple with the SenfInfo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NFProfileDiscovery) GetSenfInfoOk() (*SenfInfo, bool) {
+	if o == nil || openapi.IsNil(o.SenfInfo) {
+		return nil, false
+	}
+	return o.SenfInfo, true
+}
+
+// HasSenfInfo returns a boolean if a field has been set.
+func (o *NFProfileDiscovery) HasSenfInfo() bool {
+	return o != nil && !openapi.IsNil(o.SenfInfo)
+}
+
+// SetSenfInfo gets a reference to the given SenfInfo and assigns it to the SenfInfo field.
+func (o *NFProfileDiscovery) SetSenfInfo(v SenfInfo) {
+	o.SenfInfo = &v
+}
+
 // GetGmlcInfo returns the GmlcInfo field value if set, zero value otherwise.
 func (o *NFProfileDiscovery) GetGmlcInfo() GmlcInfo {
 	if o == nil || openapi.IsNil(o.GmlcInfo) {
@@ -3320,6 +3349,9 @@ func (o NFProfileDiscovery) ToMap() (map[string]any, error) {
 	}
 	if !openapi.IsNil(o.LmfInfo) {
 		toSerialize["lmfInfo"] = o.LmfInfo
+	}
+	if !openapi.IsNil(o.SenfInfo) {
+		toSerialize["senfInfo"] = o.SenfInfo
 	}
 	if !openapi.IsNil(o.GmlcInfo) {
 		toSerialize["gmlcInfo"] = o.GmlcInfo
