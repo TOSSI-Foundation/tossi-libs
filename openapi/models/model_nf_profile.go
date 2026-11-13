@@ -112,6 +112,7 @@ type NFProfile struct {
 	NfProfileChangesInd                     *bool
 	DefaultNotificationSubscriptions        []DefaultNotificationSubscription
 	LmfInfo                                 *LmfInfo
+	SenfInfo                                *SenfInfo
 	GmlcInfo                                *GmlcInfo
 	NfSetIdList                             []string
 	ServingScope                            []string
@@ -2159,6 +2160,34 @@ func (o *NFProfile) SetDefaultNotificationSubscriptions(v []DefaultNotificationS
 	o.DefaultNotificationSubscriptions = v
 }
 
+// GetSenfInfo returns the SenfInfo field value if set, zero value otherwise.
+func (o *NFProfile) GetSenfInfo() SenfInfo {
+	if o == nil || openapi.IsNil(o.SenfInfo) {
+		var ret SenfInfo
+		return ret
+	}
+	return *o.SenfInfo
+}
+
+// GetSenfInfoOk returns a tuple with the SenfInfo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NFProfile) GetSenfInfoOk() (*SenfInfo, bool) {
+	if o == nil || openapi.IsNil(o.SenfInfo) {
+		return nil, false
+	}
+	return o.SenfInfo, true
+}
+
+// HasSenfInfo returns a boolean if a field has been set.
+func (o *NFProfile) HasSenfInfo() bool {
+	return o != nil && !openapi.IsNil(o.SenfInfo)
+}
+
+// SetSenfInfo gets a reference to the given SenfInfo and assigns it to the SenfInfo field.
+func (o *NFProfile) SetSenfInfo(v SenfInfo) {
+	o.SenfInfo = &v
+}
+
 // GetLmfInfo returns the LmfInfo field value if set, zero value otherwise.
 func (o *NFProfile) GetLmfInfo() LmfInfo {
 	if o == nil || openapi.IsNil(o.LmfInfo) {
@@ -3527,6 +3556,9 @@ func (o NFProfile) ToMap() (map[string]any, error) {
 	}
 	if !openapi.IsNil(o.LmfInfo) {
 		toSerialize["lmfInfo"] = o.LmfInfo
+	}
+	if !openapi.IsNil(o.SenfInfo) {
+		toSerialize["senfInfo"] = o.SenfInfo
 	}
 	if !openapi.IsNil(o.GmlcInfo) {
 		toSerialize["gmlcInfo"] = o.GmlcInfo

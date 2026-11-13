@@ -105,6 +105,7 @@ const (
 	SERVICENAME_NUDR_DR                           ServiceName = "nudr-dr"
 	SERVICENAME_NUDR_GROUP_ID_MAP                 ServiceName = "nudr-group-id-map"
 	SERVICENAME_NLMF_LOC                          ServiceName = "nlmf-loc"
+	SERVICENAME_NSENF_SENSING                     ServiceName = "nsenf-sensing"
 	SERVICENAME_N5G_EIR_EIC                       ServiceName = "n5g-eir-eic"
 	SERVICENAME_NBSF_MANAGEMENT                   ServiceName = "nbsf-management"
 	SERVICENAME_NCHF_SPENDINGLIMITCONTROL         ServiceName = "nchf-spendinglimitcontrol"
@@ -251,6 +252,7 @@ var AllowedServiceNameEnumValues = []ServiceName{
 	"nudr-dr",
 	"nudr-group-id-map",
 	"nlmf-loc",
+	"nsenf-sensing",
 	"n5g-eir-eic",
 	"nbsf-management",
 	"nchf-spendinglimitcontrol",

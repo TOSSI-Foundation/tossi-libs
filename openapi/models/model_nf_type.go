@@ -38,6 +38,7 @@ const (
 	NFTYPE_NSSF       NFType = "NSSF"
 	NFTYPE_UDR        NFType = "UDR"
 	NFTYPE_LMF        NFType = "LMF"
+	NFTYPE_SENF       NFType = "SENF"
 	NFTYPE_GMLC       NFType = "GMLC"
 	NFTYPE__5_G_EIR   NFType = "5G_EIR"
 	NFTYPE_SEPP       NFType = "SEPP"
@@ -106,6 +107,7 @@ var AllowedNFTypeEnumValues = []NFType{
 	"NSSF",
 	"UDR",
 	"LMF",
+	"SENF",
 	"GMLC",
 	"5G_EIR",
 	"SEPP",
