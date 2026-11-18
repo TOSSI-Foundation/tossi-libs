@@ -4,6 +4,7 @@
 package logger
 
 import (
+	"fmt"
 	"os"
 	"runtime"
 	"sync"
@@ -75,7 +76,38 @@ func writeStatus(log *zap.SugaredLogger, nf string, numbers func() []any) {
 			log.Warnw("TossiCore "+nf+" status numbers could not be read", "panic", p)
 		}
 	}()
-	log.Infow("TossiCore "+nf+" status", StatusFields(numbers)...)
+	var own []any
+	if numbers != nil {
+		own = numbers()
+	}
+	fields := StatusFields(func() []any { return own })
+	if statusIsNews(fmt.Sprint(own), time.Now()) {
+		log.Infow("TossiCore "+nf+" status", fields...)
+	} else {
+		log.Debugw("TossiCore "+nf+" status", fields...)
+	}
+}
+
+// StatusInfoEvery is the longest time between two INFO status lines when the NF's numbers stay the same.
+const StatusInfoEvery = 30 * time.Minute
+
+var lastStatus struct {
+	mu   sync.Mutex
+	nums string
+	at   time.Time
+}
+
+// statusIsNews says whether a status line is written at INFO: when the NF's own numbers changed since the last INFO
+// line, or StatusInfoEvery after it. Otherwise it is DEBUG: uptime, goroutines and heap alone are not news, and a
+// line every minute at INFO buried the events an operator reads the log for.
+func statusIsNews(nums string, now time.Time) bool {
+	lastStatus.mu.Lock()
+	defer lastStatus.mu.Unlock()
+	if nums == lastStatus.nums && !lastStatus.at.IsZero() && now.Sub(lastStatus.at) < StatusInfoEvery {
+		return false
+	}
+	lastStatus.nums, lastStatus.at = nums, now
+	return true
 }
 
 // StatusFields returns the key-value fields of a status line: the numbers the NF gives (none when numbers is nil),

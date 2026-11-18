@@ -67,7 +67,17 @@ func ginToZap(logger *zap.SugaredLogger) gin.HandlerFunc {
 		if msg := c.Errors.ByType(gin.ErrorTypePrivate).String(); msg != "" {
 			fields = append(fields, "error", msg)
 		}
-		logger.Infow(c.Request.Method+" "+path, fields...)
+		// one line per request: DEBUG when it succeeded (its handler logs what it did), INFO when it was refused,
+		// WARN on a server error — so INFO shows events, not traffic
+		line := c.Request.Method + " " + path
+		switch st := c.Writer.Status(); {
+		case st >= 500:
+			logger.Warnw(line, fields...)
+		case st >= 400:
+			logger.Infow(line, fields...)
+		default:
+			logger.Debugw(line, fields...)
+		}
 	}
 }
 

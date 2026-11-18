@@ -260,7 +260,7 @@ func TestLogStart(t *testing.T) {
 func TestSBIRequestLine(t *testing.T) {
 	gin.SetMode(gin.ReleaseMode)
 	var buf bytes.Buffer
-	log := zap.New(newTossiCore(zapcore.InfoLevel, zapcore.AddSync(&buf), false)).Sugar()
+	log := zap.New(newTossiCore(zapcore.DebugLevel, zapcore.AddSync(&buf), false)).Sugar()
 	engine := NewGinWithZap(log.With("component", "NRF", "category", "GIN"))
 	engine.GET("/nnrf-disc/v1/nf-instances", func(c *gin.Context) { c.Status(http.StatusOK) })
 
@@ -269,8 +269,31 @@ func TestSBIRequestLine(t *testing.T) {
 	engine.ServeHTTP(httptest.NewRecorder(), req)
 
 	line := strings.TrimSuffix(buf.String(), "\n")
-	want := "  NRF    SBI       INFO   GET /nnrf-disc/v1/nf-instances?target-nf-type=AUSF  status=200 client=10.42.166.182 took="
+	want := "  NRF    SBI       DEBUG  GET /nnrf-disc/v1/nf-instances?target-nf-type=AUSF  status=200 client=10.42.166.182 took="
 	if !strings.HasPrefix(line[23:], want) {
 		t.Errorf("SBI line after the time\n got  %q\n want %q...", line[23:], want)
+	}
+}
+
+// A request that worked is DEBUG (its handler logs the event); a refused one is INFO, a server error WARN. At the
+// default INFO level a 200 writes nothing.
+func TestSBIRequestLineLevelFollowsTheStatus(t *testing.T) {
+	gin.SetMode(gin.ReleaseMode)
+	var buf bytes.Buffer
+	log := zap.New(newTossiCore(zapcore.InfoLevel, zapcore.AddSync(&buf), false)).Sugar()
+	engine := NewGinWithZap(log.With("component", "NRF", "category", "GIN"))
+	for path, code := range map[string]int{"/ok": http.StatusOK, "/missing": http.StatusNotFound, "/broken": http.StatusServiceUnavailable} {
+		code := code
+		engine.GET(path, func(c *gin.Context) { c.Status(code) })
+	}
+	for _, path := range []string{"/ok", "/missing", "/broken"} {
+		engine.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path, nil))
+	}
+	out := buf.String()
+	if strings.Contains(out, "GET /ok") {
+		t.Errorf("a 200 must not be written at INFO:\n%s", out)
+	}
+	if !strings.Contains(out, "INFO   GET /missing") || !strings.Contains(out, "WARN   GET /broken") {
+		t.Errorf("want the 404 at INFO and the 503 at WARN:\n%s", out)
 	}
 }

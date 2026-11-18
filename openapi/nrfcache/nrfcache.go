@@ -173,7 +173,7 @@ func (c *nrfCache) handleLookup(ctx context.Context, nrfUri string, targetNfType
 		return result, nil
 	}
 
-	logger.NrfcacheLog.Warnw("Cache miss for nftype", "target_nf_type", targetNfType)
+	logger.NrfcacheLog.Debugw("Cache miss for nftype", "target_nf_type", targetNfType)
 	searchResult, err := c.nrfDiscoveryQueryCb(ctx, nrfUri, targetNfType, requestNfType, param)
 	if err != nil {
 		return models.SearchResult{}, fmt.Errorf("NRF discovery failed: %w", err)
@@ -277,7 +277,7 @@ func (c *nrfCache) remove(item *nfProfileItem) {
 
 // cleanupExpiredItems - removes the profiles with expired TTLs
 func (c *nrfCache) cleanupExpiredItems() {
-	logger.NrfcacheLog.Infow("Nrf cache: cleanup expired items")
+	logger.NrfcacheLog.Debugw("Nrf cache: cleanup expired items")
 	for c.priorityQ.Len() > 0 {
 		item := c.priorityQ.at(0)
 		if !item.isExpired() {
@@ -351,7 +351,7 @@ func (c *nrfMasterCache) getNrfCacheInstance(targetNfType models.NFType) *nrfCac
 
 	cache, exists := c.nfTypeToCacheMap[targetNfType]
 	if !exists {
-		logger.NrfcacheLog.Infow("Creating cache for nftype", "target_nf_type", tossilog.Text(targetNfType))
+		logger.NrfcacheLog.Debugw("Creating cache for nftype", "target_nf_type", tossilog.Text(targetNfType))
 		cache = newNrfCache(c.evictionInterval, c.nrfDiscoveryQueryCb)
 		c.nfTypeToCacheMap[targetNfType] = cache
 	}
@@ -443,7 +443,7 @@ func SearchNFInstances(ctx context.Context, nrfUri string, targetNfType, request
 		return nil, fmt.Errorf("handleLookup for nfType %v failed: %w", targetNfType, err)
 	}
 	for _, np := range searchResult.GetNfInstances() {
-		logger.NrfcacheLog.Infow("Search NF instances", "np", tossilog.Text(np))
+		logger.NrfcacheLog.Debugw("Search NF instances", "np", tossilog.Text(np))
 	}
 	return &searchResult, err
 }
