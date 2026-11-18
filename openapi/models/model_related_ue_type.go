@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // RelatedUEType Specifies the different roles of UE for ranging and sidelink positioning service.

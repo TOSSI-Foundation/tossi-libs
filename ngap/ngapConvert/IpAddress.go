@@ -7,9 +7,9 @@ package ngapConvert
 import (
 	"net"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
 )
 
 func IPAddressToString(ipAddr ngapType.TransportLayerAddress) (ipv4Addr, ipv6Addr string) {
@@ -80,7 +80,7 @@ func IPAddressToNgap(ipv4Addr, ipv6Addr string) ngapType.TransportLayerAddress {
 			BitLength: 128,
 		}
 	default:
-		logger.NgapLog.Warnln("IPAddressToNgap: Both ipv4 and ipv6 are empty string")
+		logger.NgapLog.Warnw("IPAddressToNgap: Both ipv4 and ipv6 are empty string")
 	}
 
 	return ipAddr

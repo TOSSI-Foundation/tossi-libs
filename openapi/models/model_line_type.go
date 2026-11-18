@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // LineType Possible values are: - DSL: Identifies a DSL line - PON: Identifies a PON line

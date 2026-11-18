@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // RmState Describes the registration management state of a UE

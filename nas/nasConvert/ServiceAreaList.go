@@ -8,9 +8,9 @@ package nasConvert
 import (
 	"encoding/hex"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 // TS 24.501 9.11.3.49
@@ -35,7 +35,7 @@ func PartialServiceAreaListToNas(plmnID models.PlmnId, serviceAreaRestriction mo
 	for _, area := range serviceAreaRestriction.Areas {
 		for _, tac := range area.Tacs {
 			if tacBytes, err := hex.DecodeString(tac); err != nil {
-				logger.ConvertLog.Warnf("decode tac failed: %+v", err)
+				logger.ConvertLog.Warnw("Decode tac failed", "error", err)
 			} else {
 				partialServiceAreaList = append(partialServiceAreaList, tacBytes...)
 			}

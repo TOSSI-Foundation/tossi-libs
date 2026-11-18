@@ -18,7 +18,7 @@ package models
 import (
 	"encoding/json"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // NetworkAssistanceType The type of network assistance sought by the Media Session Handler.

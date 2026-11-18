@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // UuaaMmStatus Indicates the UUAA-MM status

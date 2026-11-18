@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // UpLocRepIndAf Indicates one of the mutually exclusive global settings for location reporting over user plane connectivity to an LCS client or AF.

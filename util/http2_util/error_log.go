@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"go.uber.org/zap"
 )
 
@@ -46,7 +46,7 @@ func (w serverErrorLogWriter) Write(p []byte) (int, error) {
 		droppedHandshakeProbes.Add(1)
 		return len(p), nil
 	}
-	w.log.Error(msg)
+	w.log.Errorw(msg)
 	return len(p), nil
 }
 

@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nlmf_Location "github.com/Shiva-Marshall/Tossi-libs/openapi/Nlmf_Location"
+import Nlmf_Location "github.com/TOSSI-Foundation/Tossi-libs/openapi/Nlmf_Location"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:

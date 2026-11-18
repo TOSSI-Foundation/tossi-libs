@@ -7,8 +7,8 @@ package ngapConvert
 import (
 	"encoding/hex"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
 )
 
 func BitStringToHex(bitString *aper.BitString) (hexString string) {
@@ -25,20 +25,20 @@ func HexToBitString(hexString string, bitLength int) (bitString aper.BitString) 
 
 	hexLen := len(hexString)
 	if hexLen != (bitLength+3)/4 {
-		logger.NgapLog.Warnf("hexLen[%d] doesn't match bitLength[%d]", hexLen, bitLength)
+		logger.NgapLog.Warnw("HexLen doesn't match bitLength", "hex_len", hexLen, "bit_length", bitLength)
 		return bitString
 	}
 	if hexLen%2 == 1 {
 		hexString += "0"
 	}
 	if byteTmp, err := hex.DecodeString(hexString); err != nil {
-		logger.NgapLog.Warnf("Decode byteString failed: %+v", err)
+		logger.NgapLog.Warnw("Decode byteString failed", "error", err)
 		return bitString
 	} else {
 		bitString.Bytes = byteTmp
 	}
 	if len(bitString.Bytes) != (bitLength+7)/8 {
-		logger.NgapLog.Warnf("decoded byte length[%d] doesn't match bitLength[%d]", len(bitString.Bytes), bitLength)
+		logger.NgapLog.Warnw("Decoded byte length doesn't match bitLength", "bit_string_count", len(bitString.Bytes), "bit_length", bitLength)
 		bitString.Bytes = nil
 		return bitString
 	}
@@ -54,7 +54,7 @@ func HexToBitString(hexString string, bitLength int) (bitString aper.BitString) 
 func ByteToBitString(byteArray []byte, bitLength int) (bitString aper.BitString) {
 	byteLen := (bitLength + 7) / 8
 	if byteLen > len(byteArray) {
-		logger.NgapLog.Warnf("bitLength[%d] is beyond byteArray size[%d]", bitLength, len(byteArray))
+		logger.NgapLog.Warnw("BitLength is beyond byteArray size", "bit_length", bitLength, "byte_array_count", len(byteArray))
 		return
 	}
 	bitString.Bytes = byteArray

@@ -6,17 +6,17 @@ package drsm
 import (
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 )
 
 func (c *chunk) scanChunk(d *Drsm) {
 	if d.mode == ResourceDemux {
-		logger.DrsmLog.Infoln("do not perform scan task when demux mode is ON")
+		logger.DrsmLog.Infow("Do not perform scan task when demux mode is")
 		return
 	}
 
 	if c.ownerPodName() != d.clientId.PodName {
-		logger.DrsmLog.Infoln("do not perform scan task if Chunk is not owned by us")
+		logger.DrsmLog.Infow("Do not perform scan task if Chunk is not owned by us")
 		return
 	}
 	d.startScan(c)
@@ -27,7 +27,7 @@ func (c *chunk) scanChunk(d *Drsm) {
 	for {
 		select {
 		case <-ticker.C:
-			logger.DrsmLog.Debugf("let's scan one by one id for %v, chunk details %v", c.Id, c)
+			logger.DrsmLog.Debugw("Let's scan one by one id for, chunk details", "id", logger.Lazy(c.Id), "c", logger.Lazy(c))
 			// TODO : find candidate and then scan that Id.
 			// once all Ids are scanned then we can start using this block
 			if c.resourceValidCb != nil {
@@ -38,13 +38,13 @@ func (c *chunk) scanChunk(d *Drsm) {
 				} else {
 					// mark as owned. and remove from scan list and add to local table
 					d.completeScan(c)
-					logger.DrsmLog.Debugf("scan complete for Chunk %v", c.Id)
+					logger.DrsmLog.Debugw("Scan complete for Chunk", "id", logger.Lazy(c.Id))
 					return
 				}
 			}
 			// no one is writing on stopScan for now. We will use it eventually
 		case <-c.stopScan:
-			logger.DrsmLog.Debugf("received Stop Scan. Closing scan for %v", c.Id)
+			logger.DrsmLog.Debugw("Received Stop Scan. Closing scan", "id", logger.Lazy(c.Id))
 			return
 		}
 	}

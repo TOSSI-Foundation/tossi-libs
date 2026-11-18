@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // AccessNetworkId Indicates the contents of Access Network ID. Used in the derivation of authentication vectors in EAP-AKA.

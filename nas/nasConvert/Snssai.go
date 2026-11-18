@@ -8,10 +8,10 @@ package nasConvert
 import (
 	"encoding/hex"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func SnssaiToModels(nasSnssai *nasType.SNSSAI) (snssai models.Snssai) {
@@ -31,7 +31,7 @@ func SnssaiToNas(snssai models.Snssai) []uint8 {
 		buf = append(buf, 0x04)
 		buf = append(buf, uint8(snssai.Sst))
 		if byteArray, err := hex.DecodeString(snssai.GetSd()); err != nil {
-			logger.ConvertLog.Warnf("decode snssai.sd failed: %+v", err)
+			logger.ConvertLog.Warnw("Decode snssai.sd failed", "error", err)
 		} else {
 			buf = append(buf, byteArray...)
 		}
@@ -49,7 +49,7 @@ func RejectedSnssaiToNas(snssai models.Snssai, rejectCause uint8) []uint8 {
 		rejectedSnssai = append(rejectedSnssai, (0x04<<4)+rejectCause)
 		rejectedSnssai = append(rejectedSnssai, uint8(snssai.Sst))
 		if sDBytes, err := hex.DecodeString(snssai.GetSd()); err != nil {
-			logger.ConvertLog.Warnf("decode snssai.sd failed: %+v", err)
+			logger.ConvertLog.Warnw("Decode snssai.sd failed", "error", err)
 		} else {
 			rejectedSnssai = append(rejectedSnssai, sDBytes...)
 		}

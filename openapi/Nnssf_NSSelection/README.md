@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nnssf_NSSelection "github.com/Shiva-Marshall/Tossi-libs/openapi/Nnssf_NSSelection"
+import Nnssf_NSSelection "github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnssf_NSSelection"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:

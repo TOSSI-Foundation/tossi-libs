@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // NotificationMethodNwdaf Represents the notification methods for the subscribed events. Possible values are: - PERIODIC: The notification of the subscribed NWDAF Event is periodical. The period   between the notifications is identified by repetitionPeriod and represents time in   seconds. - THRESHOLD: The subscribe of NWDAF Event is upon threshold exceeded.

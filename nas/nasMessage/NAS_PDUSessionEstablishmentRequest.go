@@ -9,8 +9,8 @@ import (
 	"bytes"
 	"encoding/binary"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
 )
 
 type PDUSessionEstablishmentRequest struct {
@@ -105,7 +105,7 @@ func (a *PDUSessionEstablishmentRequest) EncodePDUSessionEstablishmentRequest(bu
 		}
 	}
 	if a.ExtendedProtocolConfigurationOptions != nil {
-		logger.NasMsgLog.Infoln("Encode ExtendedProtocolConfigurationOptions in EncodePDUSessionEstablishmentRequest")
+		logger.NasMsgLog.Infow("Encode ExtendedProtocolConfigurationOptions in EncodePDUSessionEstablishmentRequest")
 		if err := binary.Write(buffer, binary.BigEndian, a.ExtendedProtocolConfigurationOptions.GetIei()); err != nil {
 			return
 		}

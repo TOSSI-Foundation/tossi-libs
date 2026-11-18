@@ -21,7 +21,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 type DefaultAPI interface {

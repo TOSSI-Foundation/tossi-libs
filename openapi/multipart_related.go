@@ -29,7 +29,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/logger"
 )
 
 type MultipartRelatedBinding struct{}
@@ -56,7 +56,7 @@ func (MultipartRelatedBinding) Bind(req *http.Request, obj any) error {
 func (MultipartRelatedBinding) BindBody(body []byte, obj any) error {
 	re, err := regexp.Compile(`--([a-zA-Z0-9+\-_]+)--`)
 	if err != nil {
-		logger.OpenapiLog.Errorf("failed to parse expresion")
+		logger.OpenapiLog.Errorw("Failed to parse expresion")
 		return ReportError("failed to parse expression")
 	}
 	submatch := re.FindSubmatch(body)
@@ -252,6 +252,7 @@ func bindMultipartBytes(body []byte, obj any, contentType string) error {
 	}
 
 	reader := multipart.NewReader(bytes.NewReader(body), boundary)
+	bound := make(map[int]bool)
 	for {
 		part, err := reader.NextPart()
 		if err == io.EOF {
@@ -274,17 +275,16 @@ func bindMultipartBytes(body []byte, obj any, contentType string) error {
 		if partName == "" {
 			partName = strings.Trim(part.Header.Get("Content-ID"), "<>")
 		}
-		if partName == "" {
-			continue
-		}
 
-		if err := assignMultipartField(obj, partName, part.Header.Get("Content-Type"), partBytes); err != nil {
+		if err := assignMultipartField(obj, partName, part.Header.Get("Content-Type"), partBytes, bound); err != nil {
 			return err
 		}
 	}
 }
 
-func assignMultipartField(obj any, partName string, contentType string, partBytes []byte) error {
+// assignMultipartField binds one body part to a field of obj. bound records
+// the fields already filled by earlier parts of the same body.
+func assignMultipartField(obj any, partName string, contentType string, partBytes []byte, bound map[int]bool) error {
 	objValue := reflect.ValueOf(obj)
 	if objValue.Kind() != reflect.Pointer || objValue.IsNil() {
 		return ReportError("multipart bind target must be a non-nil pointer")
@@ -295,15 +295,37 @@ func assignMultipartField(obj any, partName string, contentType string, partByte
 	}
 
 	structType := structValue.Type()
+	if partName != "" {
+		for index := 0; index < structType.NumField(); index++ {
+			fieldInfo := structType.Field(index)
+			jsonName := strings.Split(fieldInfo.Tag.Get("json"), ",")[0]
+			if jsonName != partName && !strings.EqualFold(fieldInfo.Name, partName) {
+				continue
+			}
+			bound[index] = true
+			return decodeMultipartField(structValue.Field(index), contentType, partBytes)
+		}
+	}
+
+	// TS 29.500 clause 6.1.2.2.2 and RFC 2387: the JSON root part may carry no
+	// Content-ID, and a binary part is identified by whatever Content-ID the
+	// JSON part references, chosen freely by the sender. When the part does not
+	// name one of our fields, bind it to the first field not yet bound whose
+	// declared content type matches.
+	partType, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return nil
+	}
 	for index := 0; index < structType.NumField(); index++ {
-		fieldInfo := structType.Field(index)
-		jsonName := strings.Split(fieldInfo.Tag.Get("json"), ",")[0]
-		if jsonName != partName && !strings.EqualFold(fieldInfo.Name, partName) {
+		if bound[index] {
 			continue
 		}
-
-		fieldValue := structValue.Field(index)
-		return decodeMultipartField(fieldValue, contentType, partBytes)
+		fieldType, _, _ := parseMultipartFieldParameters(structType.Field(index).Tag.Get("multipart"))
+		if !strings.EqualFold(fieldType, partType) {
+			continue
+		}
+		bound[index] = true
+		return decodeMultipartField(structValue.Field(index), contentType, partBytes)
 	}
 
 	return nil

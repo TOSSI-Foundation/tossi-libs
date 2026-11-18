@@ -17,7 +17,7 @@ import (
 	"encoding/json"
 	"maps"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // checks if the Snssai type satisfies the MappedNullable interface at compile time

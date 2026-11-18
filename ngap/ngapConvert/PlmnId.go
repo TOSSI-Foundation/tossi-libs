@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func PlmnIdToModels(ngapPlmnId ngapType.PLMNIdentity) (modelsPlmnid models.PlmnId, err error) {
@@ -62,7 +62,7 @@ func PlmnIdToNgap(modelsPlmnid models.PlmnId) ngapType.PLMNIdentity {
 
 	var ngapPlmnId ngapType.PLMNIdentity
 	if plmnId, err := hex.DecodeString(hexString); err != nil {
-		logger.NgapLog.Warnf("decode plmn failed: %+v", err)
+		logger.NgapLog.Warnw("Decode plmn failed", "error", err)
 	} else {
 		ngapPlmnId.Value = plmnId
 	}

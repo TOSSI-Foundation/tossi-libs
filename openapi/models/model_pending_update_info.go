@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // PendingUpdateInfo Pending Update Information. Possible values are   - UE_LOCATION   - TIMEZONE   - ACCESS_TYPE   - RAT_TYPE   - AMF_ID

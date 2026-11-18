@@ -12,10 +12,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func GetTypeOfIdentity(buf byte) uint8 {
@@ -114,7 +114,7 @@ func NaiToString(buf []byte) (nai string, err error) {
 // nasType: TS 24.501 9.11.3.4
 func GutiToString(buf []byte) (guami models.Guami, guti string) {
 	if len(buf) != 11 {
-		logger.ConvertLog.Errorf("invalid GUTI buffer length: %d", len(buf))
+		logger.ConvertLog.Errorw("Invalid GUTI buffer length", "buf_count", len(buf))
 		return
 	}
 
@@ -141,27 +141,27 @@ func GutiToNas(guti string) nasType.GUTI5G {
 
 	var mcc1, mcc2, mcc3, mnc1, mnc2, mnc3 int
 	if mcc1Tmp, err := strconv.Atoi(string(guti[0])); err != nil {
-		logger.ConvertLog.Warnf("atoi mcc1 error: %+v", err)
+		logger.ConvertLog.Warnw("Atoi mcc1 failed", "error", err)
 	} else {
 		mcc1 = mcc1Tmp
 	}
 	if mcc2Tmp, err := strconv.Atoi(string(guti[1])); err != nil {
-		logger.ConvertLog.Warnf("atoi mcc2 error: %+v", err)
+		logger.ConvertLog.Warnw("Atoi mcc2 failed", "error", err)
 	} else {
 		mcc2 = mcc2Tmp
 	}
 	if mcc3Tmp, err := strconv.Atoi(string(guti[2])); err != nil {
-		logger.ConvertLog.Warnf("atoi mcc3 error: %+v", err)
+		logger.ConvertLog.Warnw("Atoi mcc3 failed", "error", err)
 	} else {
 		mcc3 = mcc3Tmp
 	}
 	if mnc1Tmp, err := strconv.Atoi(string(guti[3])); err != nil {
-		logger.ConvertLog.Warnf("atoi mnc1 error: %+v", err)
+		logger.ConvertLog.Warnw("Atoi mnc1 failed", "error", err)
 	} else {
 		mnc1 = mnc1Tmp
 	}
 	if mnc2Tmp, err := strconv.Atoi(string(guti[4])); err != nil {
-		logger.ConvertLog.Warnf("atoi mnc2 error: %+v", err)
+		logger.ConvertLog.Warnw("Atoi mnc2 failed", "error", err)
 	} else {
 		mnc2 = mnc2Tmp
 	}
@@ -170,7 +170,7 @@ func GutiToNas(guti string) nasType.GUTI5G {
 	tmsi := ""
 	if len(guti) == 20 {
 		if mnc3Tmp, err := strconv.Atoi(string(guti[5])); err != nil {
-			logger.ConvertLog.Warnf("atoi guti error: %+v", err)
+			logger.ConvertLog.Warnw("Atoi guti failed", "error", err)
 		} else {
 			mnc3 = mnc3Tmp
 		}
@@ -192,7 +192,7 @@ func GutiToNas(guti string) nasType.GUTI5G {
 	gutiNas.SetAMFSetID(amfSetId)
 	gutiNas.SetAMFPointer(amfPointer)
 	if tmsiBytes, err := hex.DecodeString(tmsi); err != nil {
-		logger.ConvertLog.Warnf("decode TMSI failed: %+v", err)
+		logger.ConvertLog.Warnw("Decode TMSI failed", "error", err)
 	} else {
 		copy(gutiNas.Octet[7:11], tmsiBytes[:])
 	}
@@ -202,7 +202,7 @@ func GutiToNas(guti string) nasType.GUTI5G {
 // PEI: ^(imei-[0-9]{15}|imeisv-[0-9]{16}|.+)$
 func PeiToString(pei []byte) string {
 	if len(pei) == 0 {
-		logger.ConvertLog.Errorln("empty PEI")
+		logger.ConvertLog.Errorw("Empty PEI")
 		return ""
 	}
 
@@ -222,17 +222,17 @@ func PeiToString(pei []byte) string {
 	case 5:
 		prefix = imeisv_prefix
 	case 6: // mac-address
-		logger.ConvertLog.Errorf("unsupported type of identity: %d", typeIdentity)
+		logger.ConvertLog.Errorw("Unsupported type of identity", "type_identity", typeIdentity)
 		return prefix
 	default:
-		logger.ConvertLog.Errorf("invalid type of identity: %d", typeIdentity)
+		logger.ConvertLog.Errorw("Invalid type of identity", "type_identity", typeIdentity)
 		return prefix
 	}
 
 	if upper <= 9 {
 		digits.WriteByte('0' + upper)
 	} else {
-		logger.ConvertLog.Errorf("invalid value/character 0x%x", upper)
+		logger.ConvertLog.Errorw("Invalid value/character 0x", "upper", fmt.Sprintf("%x", upper))
 		return ""
 	}
 
@@ -243,7 +243,7 @@ func PeiToString(pei []byte) string {
 		if lower <= 9 {
 			digits.WriteByte('0' + lower)
 		} else {
-			logger.ConvertLog.Errorf("invalid value/character 0x%x", lower)
+			logger.ConvertLog.Errorw("Invalid value/character 0x", "lower", fmt.Sprintf("%x", lower))
 			return ""
 		}
 
@@ -252,7 +252,7 @@ func PeiToString(pei []byte) string {
 		} else if i == len(pei)-2 && upper == 0x0f {
 			// last digit is filler
 		} else {
-			logger.ConvertLog.Errorf("invalid value/character 0x%x", upper)
+			logger.ConvertLog.Errorw("Invalid value/character 0x", "upper", fmt.Sprintf("%x", upper))
 			return ""
 		}
 	}
@@ -262,13 +262,13 @@ func PeiToString(pei []byte) string {
 	// Validation for IMEI and IMEISV
 	digitStrLen := len(digitStr)
 	if (prefix == imei_prefix && digitStrLen != 15) || (prefix == imeisv_prefix && digitStrLen != 16) {
-		logger.ConvertLog.Errorf("invalid %s length: %d", prefix, digitStrLen)
+		logger.ConvertLog.Errorw("Invalid length", "prefix", prefix, "digit_str_len", digitStrLen)
 		return ""
 	}
 
 	// Validate TAC and SNR using the Luhn formula
 	if (prefix == imei_prefix) && !isValidLuhn(digitStr) {
-		logger.ConvertLog.Errorf("invalid TAC/SNR in %s: %s", prefix, digitStr)
+		logger.ConvertLog.Errorw("Invalid TAC/SNR", "prefix", prefix, "digit_str", digitStr)
 		return ""
 	}
 
@@ -291,6 +291,6 @@ func isValidLuhn(input string) bool {
 		alt = !alt
 	}
 	cd := (10 - sum%10) % 10
-	logger.ConvertLog.Debugf("Luhn sum: %d, and cd: %d", sum, cd)
+	logger.ConvertLog.Debugw("Luhn sum, and cd", "sum", sum, "cd", cd)
 	return cd == int(input[len(input)-1]-'0')
 }

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 )
 
 type DbInfo struct {
@@ -46,7 +46,7 @@ type DrsmInterface interface {
 }
 
 func InitDRSM(sharedPoolName string, myid PodId, db DbInfo, opt *Options) (DrsmInterface, error) {
-	logger.DrsmLog.Infoln("client id:", myid)
+	logger.DrsmLog.Infow("Client id", "myid", logger.Text(myid))
 
 	d := &Drsm{
 		sharedPoolName: sharedPoolName,
@@ -66,7 +66,7 @@ func (d *Drsm) AllocateInt32ID() (int32, error) {
 	mutex.Lock()
 	defer mutex.Unlock()
 	if d.mode == ResourceDemux {
-		logger.DrsmLog.Errorln("demux mode can not allocate Resource index")
+		logger.DrsmLog.Errorw("Demux mode can not allocate Resource index")
 		err := fmt.Errorf("demux mode does not allow Resource Id allocation")
 		return 0, err
 	}
@@ -78,7 +78,7 @@ func (d *Drsm) AllocateInt32ID() (int32, error) {
 	// None of the Chunk has freeIds. Allocate new Chunk
 	c, err := d.GetNewChunk()
 	if err != nil {
-		logger.DrsmLog.Errorln("failed to allocate new Chunk")
+		logger.DrsmLog.Errorw("Failed to allocate new Chunk")
 		err := fmt.Errorf("failed to allocate new Chunk")
 		return 0, err
 	}
@@ -89,7 +89,7 @@ func (d *Drsm) ReleaseInt32ID(id int32) error {
 	mutex.Lock()
 	defer mutex.Unlock()
 	if d.mode == ResourceDemux {
-		logger.DrsmLog.Debugln("demux mode can not release Resource index")
+		logger.DrsmLog.Debugw("Demux mode can not release Resource index")
 		err := fmt.Errorf("demux mode does not allow Resource Id allocation")
 		return err
 	}
@@ -98,7 +98,7 @@ func (d *Drsm) ReleaseInt32ID(id int32) error {
 	chunk, found := d.localChunkTbl[chunkId]
 	if found {
 		chunk.ReleaseIntID(id)
-		logger.DrsmLog.Debugln("id released:", id)
+		logger.DrsmLog.Debugw("Id released", "id", logger.Lazy(id))
 		return nil
 	} else {
 		chunk, found := d.scanChunks[chunkId]
@@ -107,7 +107,7 @@ func (d *Drsm) ReleaseInt32ID(id int32) error {
 			return nil
 		}
 	}
-	logger.DrsmLog.Errorf("failed to release id - %v", id)
+	logger.DrsmLog.Errorw("Failed to release id", "id", logger.Text(id))
 	return fmt.Errorf("unknown Id")
 }
 
@@ -120,6 +120,6 @@ func (d *Drsm) FindOwnerInt32ID(id int32) (*PodId, error) {
 		podId := chunk.GetOwner()
 		return podId, nil
 	}
-	logger.DrsmLog.Errorf("failed to find POD owner for Id - %v ", id)
+	logger.DrsmLog.Errorw("Failed to find POD owner for Id", "id", logger.Text(id))
 	return nil, fmt.Errorf("unknown Id")
 }

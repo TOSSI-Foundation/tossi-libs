@@ -78,14 +78,14 @@ func isValidDebugLevel(level string) bool {
 // ApplyLogSetting sets a module logger level from config, defaulting to info.
 func ApplyLogSetting(moduleName string, moduleCfg *LogSetting, logObj *zap.SugaredLogger, setLevel func(zapcore.Level)) {
 	if moduleCfg == nil || moduleCfg.DebugLevel == "" {
-		logObj.Warnf("%s log level not set; defaulting to [info] level", moduleName)
+		logObj.Warnw("Log level not set; defaulting to [info] level", "module_name", moduleName)
 		setLevel(zap.InfoLevel)
 		return
 	}
 
 	level, err := zapcore.ParseLevel(moduleCfg.DebugLevel)
 	if err != nil {
-		logObj.Warnf("%s log level [%s] is invalid; defaulting to [info] level", moduleName, moduleCfg.DebugLevel)
+		logObj.Warnw("Log level is invalid; defaulting to [info] level", "module_name", moduleName, "debug_level", moduleCfg.DebugLevel)
 		setLevel(zap.InfoLevel)
 		return
 	}

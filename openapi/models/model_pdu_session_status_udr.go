@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // PduSessionStatusUdr Represents the state of the PDU session. Possible values are - \"ACTIVE\": the PDU session is active. - \"RELEASED\": the PDU session released.

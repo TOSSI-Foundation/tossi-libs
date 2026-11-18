@@ -18,7 +18,7 @@ package models
 import (
 	"encoding/json"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // SubscrCond - Condition to determine the set of NFs to monitor under a certain subscription in NRF

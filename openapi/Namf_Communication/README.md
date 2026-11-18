@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Namf_Communication "github.com/Shiva-Marshall/Tossi-libs/openapi/Namf_Communication"
+import Namf_Communication "github.com/TOSSI-Foundation/Tossi-libs/openapi/Namf_Communication"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:

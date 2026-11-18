@@ -18,7 +18,7 @@ package models
 import (
 	"encoding/json"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // checks if the SnssaiTaiMapping type satisfies the MappedNullable interface at compile time

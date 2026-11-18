@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // MaxIntegrityProtectedDataRate Maximum Integrity Protected Data Rate. Possible values are   - 64_KBPS   - MAX_UE_RATE

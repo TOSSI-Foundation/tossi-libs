@@ -11,12 +11,12 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasConvert"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasConvert"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 const (
@@ -70,7 +70,7 @@ func GetRegistrationRequest(
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get registration request failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -109,7 +109,7 @@ func GetPduSessionEstablishmentRequest(pduSessionId uint8) []byte {
 	data := new(bytes.Buffer)
 	err := m.GsmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get PDU session establishment request failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -146,7 +146,7 @@ func GetUlNasTransport_PduSessionEstablishmentRequest(pduSessionId uint8, reques
 		var sdTemp [3]uint8
 		sd, err := hex.DecodeString(sNssai.GetSd())
 		if err != nil {
-			logger.NasMsgLog.Errorf("sNssai decode error: %+v", err)
+			logger.NasMsgLog.Errorw("SNssai decode failed", "error", err)
 		}
 		copy(sdTemp[:], sd)
 		ulNasTransport.SNSSAI = nasType.NewSNSSAI(nasMessage.ULNASTransportSNSSAIType)
@@ -164,7 +164,7 @@ func GetUlNasTransport_PduSessionEstablishmentRequest(pduSessionId uint8, reques
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get UL NAS transport PDU session establishment request failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -187,7 +187,7 @@ func GetPduSessionReleaseRequest(pduSessionId uint8) []byte {
 	data := new(bytes.Buffer)
 	err := m.GsmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get PDU session release request failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -210,7 +210,7 @@ func GetPduSessionReleaseComplete(pduSessionId uint8) []byte {
 	data := new(bytes.Buffer)
 	err := m.GsmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get PDU session release complete failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -236,7 +236,7 @@ func GetAuthenticationResponse(authenticationResponseParam []uint8, eapMsg strin
 	} else if eapMsg != "" {
 		rawEapMsg, err := base64.StdEncoding.DecodeString(eapMsg)
 		if err != nil {
-			logger.NasMsgLog.Warnf("EAP decode error: %+v", err)
+			logger.NasMsgLog.Warnw("EAP decode failed", "error", err)
 		}
 		authenticationResponse.EAPMessage = nasType.NewEAPMessage(nasMessage.AuthenticationResponseEAPMessageType)
 		authenticationResponse.EAPMessage.SetLen(uint16(len(rawEapMsg)))
@@ -248,7 +248,7 @@ func GetAuthenticationResponse(authenticationResponseParam []uint8, eapMsg strin
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get authentication response failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -278,7 +278,7 @@ func GetRegistrationComplete(sorTransparentContainer []uint8) []byte {
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get registration complete failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -319,7 +319,7 @@ func GetSecurityModeComplete(nasMessageContainer []uint8) []byte {
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get security mode complete failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -353,7 +353,7 @@ func GetDeregistrationRequest(accessType uint8, switchOff uint8, ngKsi uint8,
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get deregistration request failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -377,7 +377,7 @@ func GetDeregistrationAccept() []byte {
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get deregistration accept failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -408,7 +408,7 @@ func GetUlNasTransport_PduSessionReleaseRequest(pduSessionId uint8) []byte {
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get UL NAS transport PDU session release request failed", "error", err)
 	}
 
 	return data.Bytes()
@@ -445,7 +445,7 @@ func GetUlNasTransport_PduSessionReleaseComplete(pduSessionId uint8, requestType
 		var sdTemp [3]uint8
 		sd, err := hex.DecodeString(sNssai.GetSd())
 		if err != nil {
-			logger.NasMsgLog.Warnf("sNssai SD decode error: %+v", err)
+			logger.NasMsgLog.Warnw("SNssai SD decode failed", "error", err)
 		}
 		copy(sdTemp[:], sd)
 		ulNasTransport.SNSSAI = nasType.NewSNSSAI(nasMessage.ULNASTransportSNSSAIType)
@@ -463,7 +463,7 @@ func GetUlNasTransport_PduSessionReleaseComplete(pduSessionId uint8, requestType
 	data := new(bytes.Buffer)
 	err := m.GmmMessageEncode(data)
 	if err != nil {
-		logger.NasMsgLog.Errorln(err.Error())
+		logger.NasMsgLog.Errorw("Get UL NAS transport PDU session release complete failed", "error", err)
 	}
 
 	return data.Bytes()

@@ -30,7 +30,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nnrf_AccessToken "github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_AccessToken"
+import Nnrf_AccessToken "github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_AccessToken"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:

@@ -8,17 +8,17 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func TraceDataToNgap(traceData models.TraceData, trsr string) ngapType.TraceActivation {
 	var traceActivation ngapType.TraceActivation
 
 	if len(trsr) != 4 {
-		logger.NgapLog.Warnln("trace Recording Session Reference should be 2 octets")
+		logger.NgapLog.Warnw("Trace Recording Session Reference should be 2 octets")
 		return traceActivation
 	}
 
@@ -26,7 +26,7 @@ func TraceDataToNgap(traceData models.TraceData, trsr string) ngapType.TraceActi
 	subStringSlice := strings.Split(traceData.TraceRef, "-")
 
 	if len(subStringSlice) != 2 {
-		logger.NgapLog.Warnln("traceRef format is not correct")
+		logger.NgapLog.Warnw("TraceRef format is not correct")
 		return traceActivation
 	}
 
@@ -35,7 +35,7 @@ func TraceDataToNgap(traceData models.TraceData, trsr string) ngapType.TraceActi
 	plmnID.Mnc = subStringSlice[0][3:]
 	var traceID []byte
 	if traceIDTmp, err := hex.DecodeString(subStringSlice[1]); err != nil {
-		logger.NgapLog.Warnf("traceIDTmp is empty")
+		logger.NgapLog.Warnw("TraceIDTmp is empty")
 	} else {
 		traceID = traceIDTmp
 	}
@@ -44,7 +44,7 @@ func TraceDataToNgap(traceData models.TraceData, trsr string) ngapType.TraceActi
 	traceReference := append(tmp.Value, traceID...)
 	var trsrNgap []byte
 	if trsrNgapTmp, err := hex.DecodeString(trsr); err != nil {
-		logger.NgapLog.Warnf("decode trsr failed: %+v", err)
+		logger.NgapLog.Warnw("Decode trsr failed", "error", err)
 	} else {
 		trsrNgap = trsrNgapTmp
 	}
@@ -60,9 +60,9 @@ func TraceDataToNgap(traceData models.TraceData, trsr string) ngapType.TraceActi
 	// Interfaces To Trace
 	if interfaceList := traceData.GetInterfaceList(); interfaceList != "" {
 		if interfacesToTrace, err := hex.DecodeString(interfaceList); err != nil {
-			logger.NgapLog.Warnf("decode Interface failed: %+v", err)
+			logger.NgapLog.Warnw("Decode Interface failed", "error", err)
 		} else if len(interfacesToTrace) != 1 {
-			logger.NgapLog.Warnf("decoded Interface length[%d] is invalid", len(interfacesToTrace))
+			logger.NgapLog.Warnw("Decoded Interface length is invalid", "interfaces_to_trace_count", len(interfacesToTrace))
 		} else {
 			traceActivation.InterfacesToTrace.Value = aper.BitString{
 				Bytes:     interfacesToTrace,

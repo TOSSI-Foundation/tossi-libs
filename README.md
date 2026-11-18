@@ -15,18 +15,18 @@ See [NOTICE.txt](NOTICE.txt) for attribution and [UPSTREAM.md](UPSTREAM.md) for 
 
 ```go
 import (
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 )
 ```
 
 ```bash
-go get github.com/Shiva-Marshall/Tossi-libs@v1.0.0
+go get github.com/TOSSI-Foundation/Tossi-libs@v1.0.0
 ```
 
-If the repo is private, set `GOPRIVATE=github.com/Shiva-Marshall/*` and Git credentials first.
+If the repo is private, set `GOPRIVATE=github.com/TOSSI-Foundation/*` and Git credentials first.
 
 ### Switch a network function to Tossi-libs
 

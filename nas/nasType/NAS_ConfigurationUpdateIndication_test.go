@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
 )
 
 var ConfigurationUpdateCommandConfigurationUpdateIndicationTypeIeiInput uint8 = 0x0D

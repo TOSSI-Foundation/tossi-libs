@@ -7,8 +7,8 @@ package ngapConvert
 import (
 	"encoding/binary"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
 )
 
 /*
@@ -41,7 +41,7 @@ RFC 5905 Section 6 https://tools.ietf.org/html/rfc5905#section-6
 */
 func TimeStampToInt32(timeStampNgap aper.OctetString) (timeStamp int32) {
 	if len(timeStampNgap) != 4 {
-		logger.NgapLog.Errorln("timeStampToInt32: the size of OctetString is not 4")
+		logger.NgapLog.Errorw("TimeStampToInt32: the size of OctetString is not 4")
 	}
 
 	timeStamp = int32(binary.BigEndian.Uint32(timeStampNgap))

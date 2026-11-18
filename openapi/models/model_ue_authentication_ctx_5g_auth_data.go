@@ -18,7 +18,7 @@ package models
 import (
 	"encoding/json"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // UEAuthenticationCtx5gAuthData - struct for UEAuthenticationCtx5gAuthData

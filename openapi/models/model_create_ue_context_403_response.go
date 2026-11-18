@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"os"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // checks if the CreateUEContext403Response type satisfies the MappedNullable interface at compile time

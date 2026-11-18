@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 )
 
 type (
@@ -97,7 +97,7 @@ func (fsm *FSM) SendEvent(ctx context.Context, state *State, event EventType, ar
 	}
 
 	if trans, ok := fsm.transitions[key]; ok {
-		logger.FsmLog.Infof("handle event[%s], transition from [%s] to [%s]", event, trans.From, trans.To)
+		logger.FsmLog.Infow("Handle event, transition", "event", event, "from", trans.From, "to", trans.To)
 
 		// event callback
 		fsm.callbacks[trans.From](ctx, state, event, args)

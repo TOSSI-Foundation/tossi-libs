@@ -19,7 +19,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // contextKeys are used to identify the type of value in the context.

@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	jsonpatch "github.com/evanphx/json-patch/v5"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -394,14 +394,14 @@ func (c *MongoClient) GetUniqueIdentity(idName string) int32 {
 			counterData["count"] = 1
 			counterData[fieldID] = idName
 			if _, err := counterCollection.InsertOne(context.TODO(), counterData); err != nil {
-				logger.MongoapiLog.Errorf("GetUniqueIdentity: failed to insert counter %v: %v", idName, err)
+				logger.MongoapiLog.Errorw("GetUniqueIdentity: failed to insert counter", "id_name", logger.Text(idName), "error", err)
 			}
 
 			continue
 		} else {
 			data := bson.M{}
 			if err := count.Decode(&data); err != nil {
-				logger.MongoapiLog.Errorf("GetUniqueIdentity: failed to decode counter %v: %v", idName, err)
+				logger.MongoapiLog.Errorw("GetUniqueIdentity: failed to decode counter", "id_name", logger.Text(idName), "error", err)
 				continue
 			}
 			decodedCount := data["count"].(int32)
@@ -441,7 +441,7 @@ func (c *MongoClient) CreateIndex(collName string, keyField string) (bool, error
 
 	_, err := collection.Indexes().CreateOne(context.Background(), index)
 	if err != nil {
-		// logger.MongoDBLog.Error("Create Index failed : ", keyField, err)
+		// logger.MongoDBLog.Errorw("Create Index failed", "key_field", logger.Text(keyField), "error", err)
 		return false, err
 	}
 

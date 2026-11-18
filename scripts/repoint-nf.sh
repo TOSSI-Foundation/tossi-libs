@@ -6,14 +6,14 @@
 #
 # Switches an SD-Core network function (amf, smf, nrf, ...) from the
 # omec-project libraries (openapi, nas, ngap, util) to Tossi-libs:
-#   1. rewrites Go imports to github.com/Shiva-Marshall/Tossi-libs/<lib>
+#   1. rewrites Go imports to github.com/TOSSI-Foundation/Tossi-libs/<lib>
 #   2. drops the four omec-project requirements from go.mod
 #   3. requires Tossi-libs at the given version (default: latest tag), or
 #      replaces it with a local checkout when --local is given
 #   4. re-sorts imports with gofmt and runs `go mod tidy` (needs Go >= 1.26)
 set -euo pipefail
 
-M=github.com/Shiva-Marshall/Tossi-libs
+M=github.com/TOSSI-Foundation/Tossi-libs
 nf=${1:?usage: repoint-nf.sh <nf-dir> [<version> | --local <tossi-libs-dir>]}
 mode=${2:-latest}
 [ -f "$nf/go.mod" ] || { echo "no go.mod in $nf" >&2; exit 1; }

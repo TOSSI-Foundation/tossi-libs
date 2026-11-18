@@ -14,6 +14,7 @@ package nrfcache
 
 import (
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"regexp"
 	"slices"
 	"strconv"
@@ -21,9 +22,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_NFDiscovery"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 // maxRegexpCacheEntries caps the SUPI-pattern cache to prevent unbounded growth.
@@ -79,7 +80,7 @@ func matchSmfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 		}
 
 		if !found {
-			logger.NrfcacheLog.Debugf("smf match failed: no service match for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Smf match failed: no service match", "nf_instance", profile.GetNfInstanceId())
 			return false, nil
 		}
 	}
@@ -148,7 +149,7 @@ func matchSmfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 			return false, nil
 		}
 	}
-	logger.NrfcacheLog.Infof("smf match found, nfInstance Id %v", profile.GetNfInstanceId())
+	logger.NrfcacheLog.Infow("Smf match found, nfInstance Id", "nf_instance", tossilog.Text(profile.GetNfInstanceId()))
 	return true, nil
 }
 
@@ -171,7 +172,7 @@ func matchSingleSupiRange(supi string, supiRange models.SupiRange) bool {
 			var err error
 			r, err = regexp.Compile(pattern)
 			if err != nil {
-				logger.NrfcacheLog.Errorf("invalid SUPI pattern '%s': %v", pattern, err)
+				logger.NrfcacheLog.Errorw("Invalid SUPI pattern ''", "pattern", pattern, "error", err)
 				return false
 			}
 			if regexpCacheCount.Load() < maxRegexpCacheEntries {
@@ -242,20 +243,20 @@ func matchAusfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.
 		// Unrestricted when no SUPI ranges are declared; see MatchPcfProfile.
 		ausfInfo, ok := profile.GetAusfInfoOk()
 		if !ok || len(ausfInfo.GetSupiRanges()) == 0 {
-			logger.NrfcacheLog.Debugf("ausf match successful (unrestricted: no SUPI ranges) for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Ausf match successful (unrestricted: no SUPI ranges)", "nf_instance", profile.GetNfInstanceId())
 			return true, nil
 		}
 
 		matchFound := matchSupiRange(*supi, ausfInfo.GetSupiRanges())
 		if matchFound {
-			logger.NrfcacheLog.Debugf("ausf match successful for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Ausf match successful", "nf_instance", profile.GetNfInstanceId())
 		} else {
-			logger.NrfcacheLog.Debugf("ausf match failed: SUPI range mismatch for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Ausf match failed: SUPI range mismatch", "nf_instance", profile.GetNfInstanceId())
 		}
 		return matchFound, nil
 	}
 
-	logger.NrfcacheLog.Debugf("ausf match successful (no SUPI filter) for %s", profile.GetNfInstanceId())
+	logger.NrfcacheLog.Debugw("Ausf match successful (no SUPI filter)", "nf_instance", profile.GetNfInstanceId())
 	return true, nil
 }
 
@@ -263,7 +264,7 @@ func matchNssfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.
 	if profile == nil {
 		return false, fmt.Errorf("profile cannot be nil")
 	}
-	logger.NrfcacheLog.Infoln("nssf match found")
+	logger.NrfcacheLog.Infow("Nssf match found")
 	return true, nil
 }
 
@@ -288,7 +289,7 @@ func matchAmfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 				}
 			}
 			if !found {
-				logger.NrfcacheLog.Debugf("amf match failed: no PLMN match for %s", profile.GetNfInstanceId())
+				logger.NrfcacheLog.Debugw("Amf match failed: no PLMN match", "nf_instance", profile.GetNfInstanceId())
 				return false, nil
 			}
 		}
@@ -296,7 +297,7 @@ func matchAmfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 
 	targetNfInstanceId := opts.GetTargetNfInstanceId()
 	if targetNfInstanceId != nil && profile.GetNfInstanceId() != *targetNfInstanceId {
-		logger.NrfcacheLog.Debugf("amf match failed: NF instance ID mismatch for %s", profile.GetNfInstanceId())
+		logger.NrfcacheLog.Debugw("Amf match failed: NF instance ID mismatch", "nf_instance", profile.GetNfInstanceId())
 		return false, nil
 	}
 
@@ -304,36 +305,36 @@ func matchAmfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 	if hasAmfInfo {
 		guamiOpt := opts.GetGuami()
 		if guamiOpt != nil && !slices.Contains(amfInfo.GetGuamiList(), *guamiOpt) {
-			logger.NrfcacheLog.Debugf("amf match failed: GUAMI mismatch for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Amf match failed: GUAMI mismatch", "nf_instance", profile.GetNfInstanceId())
 			return false, nil
 		}
 
 		amfRegionId := opts.GetAmfRegionId()
 		if amfRegionId != nil && amfInfo.GetAmfRegionId() != *amfRegionId {
-			logger.NrfcacheLog.Debugf("amf match failed: AMF region ID mismatch for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Amf match failed: AMF region ID mismatch", "nf_instance", profile.GetNfInstanceId())
 			return false, nil
 		}
 
 		amfSetId := opts.GetAmfSetId()
 		if amfSetId != nil && amfInfo.GetAmfSetId() != *amfSetId {
-			logger.NrfcacheLog.Debugf("amf match failed: AMF set ID mismatch for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Amf match failed: AMF set ID mismatch", "nf_instance", profile.GetNfInstanceId())
 			return false, nil
 		}
 		tai := opts.GetTai()
 		// Absent taiList and taiRangeList means unrestricted (TS 29.510 Table 6.1.6.2.11-1).
 		// taiRangeList matching is not yet implemented; profiles with only taiRangeList pass through.
 		if tai != nil && len(amfInfo.GetTaiList()) > 0 && !taiInList(*tai, amfInfo.GetTaiList()) {
-			logger.NrfcacheLog.Debugf("amf match failed: TAI mismatch for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Amf match failed: TAI mismatch", "nf_instance", profile.GetNfInstanceId())
 			return false, nil
 		}
 	} else {
 		if opts.GetGuami() != nil || opts.GetAmfRegionId() != nil || opts.GetAmfSetId() != nil || opts.GetTai() != nil {
-			logger.NrfcacheLog.Debugf("amf match failed: AMF filters provided but no AmfInfo for %s", profile.GetNfInstanceId())
+			logger.NrfcacheLog.Debugw("Amf match failed: AMF filters provided but no AmfInfo", "nf_instance", profile.GetNfInstanceId())
 			return false, nil
 		}
 	}
 
-	logger.NrfcacheLog.Infof("amf match found = %v", profile.GetNfInstanceId())
+	logger.NrfcacheLog.Infow("Amf match found", "nf_instance", tossilog.Text(profile.GetNfInstanceId()))
 	return true, nil
 }
 
@@ -361,17 +362,17 @@ func matchPcfProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 		// otherwise a cached lookup and a live discovery disagree.
 		pcfInfo, ok := profile.GetPcfInfoOk()
 		if !ok || len(pcfInfo.GetSupiRanges()) == 0 {
-			logger.NrfcacheLog.Debugf("pcf match found = true (unrestricted: no SUPI ranges)")
+			logger.NrfcacheLog.Debugw("Pcf match found = true (unrestricted: no SUPI ranges)")
 			return true, nil
 		}
 
 		matchFound := matchSupiRange(*supi, pcfInfo.GetSupiRanges())
-		logger.NrfcacheLog.Infof("pcf match found = %v", matchFound)
+		logger.NrfcacheLog.Infow("Pcf match found", "match_found", tossilog.Text(matchFound))
 		return matchFound, nil
 	}
 
 	// No SUPI filter - match any profile
-	logger.NrfcacheLog.Infof("pcf match found = true (no SUPI filter)")
+	logger.NrfcacheLog.Infow("Pcf match found = true (no SUPI filter)")
 	return true, nil
 }
 
@@ -384,17 +385,17 @@ func matchUdmProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 		// Unrestricted when no SUPI ranges are declared; see MatchPcfProfile.
 		udmInfo, ok := profile.GetUdmInfoOk()
 		if !ok || len(udmInfo.GetSupiRanges()) == 0 {
-			logger.NrfcacheLog.Debugf("udm match found = true (unrestricted: no SUPI ranges)")
+			logger.NrfcacheLog.Debugw("Udm match found = true (unrestricted: no SUPI ranges)")
 			return true, nil
 		}
 
 		matchFound := matchSupiRange(*supi, udmInfo.GetSupiRanges())
-		logger.NrfcacheLog.Infof("udm match found = %v", matchFound)
+		logger.NrfcacheLog.Infow("Udm match found", "match_found", tossilog.Text(matchFound))
 		return matchFound, nil
 	}
 
 	// No SUPI filter - match any profile
-	logger.NrfcacheLog.Infof("udm match found = true (no SUPI filter)")
+	logger.NrfcacheLog.Infow("Udm match found = true (no SUPI filter)")
 	return true, nil
 }
 
@@ -410,18 +411,18 @@ func matchUdrProfile(profile *models.NFProfileDiscovery, opts Nnrf_NFDiscovery.A
 	}
 	supi := opts.GetSupi()
 	if supi == nil {
-		logger.NrfcacheLog.Debugf("udr match successful (no SUPI filter) for %s", profile.GetNfInstanceId())
+		logger.NrfcacheLog.Debugw("Udr match successful (no SUPI filter)", "nf_instance", profile.GetNfInstanceId())
 		return true, nil
 	}
 
 	// Unrestricted when no SUPI ranges are declared; see MatchPcfProfile.
 	udrInfo, ok := profile.GetUdrInfoOk()
 	if !ok || len(udrInfo.GetSupiRanges()) == 0 {
-		logger.NrfcacheLog.Debugf("udr match successful (unrestricted: no SUPI ranges) for %s", profile.GetNfInstanceId())
+		logger.NrfcacheLog.Debugw("Udr match successful (unrestricted: no SUPI ranges)", "nf_instance", profile.GetNfInstanceId())
 		return true, nil
 	}
 
 	matchFound := matchSupiRange(*supi, udrInfo.GetSupiRanges())
-	logger.NrfcacheLog.Debugf("udr match found = %v for %s", matchFound, profile.GetNfInstanceId())
+	logger.NrfcacheLog.Debugw("Udr match found", "match_found", tossilog.Lazy(matchFound), "nf_instance", profile.GetNfInstanceId())
 	return matchFound, nil
 }

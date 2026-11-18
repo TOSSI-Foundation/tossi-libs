@@ -8,13 +8,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
 )
 
 func UEAmbrToInt64(modelAmbr string) int64 {
 	tok := strings.Split(modelAmbr, " ")
 	if ambr, err := strconv.ParseFloat(tok[0], 64); err != nil {
-		logger.NgapLog.Warnf("parse AMBR failed %+v", err)
+		logger.NgapLog.Warnw("Parse AMBR failed", "error", err)
 		return int64(0)
 	} else {
 		return int64(ambr * getUnit(tok[1]))

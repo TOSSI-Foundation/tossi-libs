@@ -7,9 +7,9 @@ package ngap_test
 import (
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
 )
 
 // globalRANIDIE for MCC 208, MNC 93

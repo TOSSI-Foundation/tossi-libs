@@ -9,10 +9,11 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"net"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
 )
 
 type ProtocolOrContainerUnit struct {
@@ -59,18 +60,18 @@ func (protocolConfigurationOptions *ProtocolConfigurationOptions) Marshal() []by
 
 	metaInfo = (extension << 7) | (spare << 6) | configurationProtocol
 	if err := binary.Write(buffer, binary.BigEndian, &metaInfo); err != nil {
-		logger.ConvertLog.Warnf("write metaInfo failed: %+v", err)
+		logger.ConvertLog.Warnw("Write metaInfo failed", "error", err)
 	}
 
 	for _, containerUnit := range protocolConfigurationOptions.ProtocolOrContainerList {
 		if err := binary.Write(buffer, binary.BigEndian, &containerUnit.ProtocolOrContainerID); err != nil {
-			logger.ConvertLog.Warnf("write protocolOrContainerID failed: %+v", err)
+			logger.ConvertLog.Warnw("Write protocolOrContainerID failed", "error", err)
 		}
 		if err := binary.Write(buffer, binary.BigEndian, &containerUnit.LengthOfContents); err != nil {
-			logger.ConvertLog.Warnf("write length of contents failed: %+v", err)
+			logger.ConvertLog.Warnw("Write length of contents failed", "error", err)
 		}
 		if err := binary.Write(buffer, binary.BigEndian, &containerUnit.Contents); err != nil {
-			logger.ConvertLog.Warnf("write contents failed: %+v", err)
+			logger.ConvertLog.Warnw("Write contents failed", "error", err)
 		}
 	}
 
@@ -78,7 +79,7 @@ func (protocolConfigurationOptions *ProtocolConfigurationOptions) Marshal() []by
 }
 
 func (protocolConfigurationOptions *ProtocolConfigurationOptions) UnMarshal(data []byte) error {
-	logger.ConvertLog.Debugln("in ProtocolConfigurationOptions UnMarshal")
+	logger.ConvertLog.Debugw("In ProtocolConfigurationOptions UnMarshal")
 
 	var Buf uint8
 	numOfBytes := len(data)
@@ -98,21 +99,20 @@ func (protocolConfigurationOptions *ProtocolConfigurationOptions) UnMarshal(data
 			if err := binary.Read(byteReader, binary.BigEndian, &curContainer.ProtocolOrContainerID); err != nil {
 				return err
 			}
-			logger.ConvertLog.Debugln("reading ID:", curContainer.ProtocolOrContainerID)
+			logger.ConvertLog.Debugw("Reading ID", "protocol_or_container_id", tossilog.Lazy(curContainer.ProtocolOrContainerID))
 			readingState = ReadingLength
 			numOfBytes = numOfBytes - 2
 		case ReadingLength:
 			if err := binary.Read(byteReader, binary.BigEndian, &curContainer.LengthOfContents); err != nil {
 				return err
 			}
-			logger.ConvertLog.Debugln("reading Length:", curContainer.LengthOfContents)
+			logger.ConvertLog.Debugw("Reading Length", "length_of_contents", tossilog.Lazy(curContainer.LengthOfContents))
 			readingState = ReadingContent
 			numOfBytes = numOfBytes - 1
 			if curContainer.LengthOfContents == 0 {
 				protocolConfigurationOptions.ProtocolOrContainerList = append(
 					protocolConfigurationOptions.ProtocolOrContainerList, curContainer)
-				logger.ConvertLog.Debugln("for loop ProtocolOrContainerList:",
-					protocolConfigurationOptions.ProtocolOrContainerList)
+				logger.ConvertLog.Debugw("For loop ProtocolOrContainerList", "protocol_or_container_list", tossilog.Lazy(protocolConfigurationOptions.ProtocolOrContainerList))
 			}
 		case ReadingContent:
 			if curContainer.LengthOfContents > 0 {
@@ -122,15 +122,14 @@ func (protocolConfigurationOptions *ProtocolConfigurationOptions) UnMarshal(data
 				}
 				protocolConfigurationOptions.ProtocolOrContainerList = append(
 					protocolConfigurationOptions.ProtocolOrContainerList, curContainer)
-				logger.ConvertLog.Debugln("for loop ProtocolOrContainerList:",
-					protocolConfigurationOptions.ProtocolOrContainerList)
+				logger.ConvertLog.Debugw("For loop ProtocolOrContainerList", "protocol_or_container_list", tossilog.Lazy(protocolConfigurationOptions.ProtocolOrContainerList))
 			}
 			numOfBytes = numOfBytes - int(curContainer.LengthOfContents)
 			readingState = ReadingID
 		}
 	}
 
-	logger.ConvertLog.Infoln("protocolOrContainerList:", protocolConfigurationOptions.ProtocolOrContainerList)
+	logger.ConvertLog.Infow("ProtocolOrContainerList", "protocol_or_container_list", tossilog.Text(protocolConfigurationOptions.ProtocolOrContainerList))
 	return nil
 }
 
@@ -174,14 +173,14 @@ func (protocolConfigurationOptions *ProtocolConfigurationOptions) AddDNSServerIP
 		return fmt.Errorf("the length of DNS IPv4 is wrong")
 	}
 
-	logger.ConvertLog.Debugln("in AddDNSServerIPv4Address")
+	logger.ConvertLog.Debugw("In AddDNSServerIPv4Address")
 	protocolOrContainerUnit := NewProtocolOrContainerUnit()
 
 	protocolOrContainerUnit.ProtocolOrContainerID = nasMessage.DNSServerIPv4AddressDL
 	protocolOrContainerUnit.LengthOfContents = uint8(net.IPv4len)
-	logger.ConvertLog.Debugln("lengthOfContents:", protocolOrContainerUnit.LengthOfContents)
+	logger.ConvertLog.Debugw("LengthOfContents", "length_of_contents", tossilog.Lazy(protocolOrContainerUnit.LengthOfContents))
 	protocolOrContainerUnit.Contents = append(protocolOrContainerUnit.Contents, dnsIP.To4()...)
-	logger.ConvertLog.Debugln("contents:", protocolOrContainerUnit.Contents)
+	logger.ConvertLog.Debugw("Contents", "contents", tossilog.Lazy(protocolOrContainerUnit.Contents))
 
 	protocolConfigurationOptions.ProtocolOrContainerList = append(protocolConfigurationOptions.ProtocolOrContainerList,
 		protocolOrContainerUnit)
@@ -198,13 +197,13 @@ func (protocolConfigurationOptions *ProtocolConfigurationOptions) AddPCSCFIPv4Ad
 		return fmt.Errorf("the length of P-CSCF IP IPv4 is wrong")
 	}
 
-	logger.ConvertLog.Debugln("in AddDNSServerIPv4Address")
+	logger.ConvertLog.Debugw("In AddDNSServerIPv4Address")
 	protocolOrContainerUnit := NewProtocolOrContainerUnit()
 	protocolOrContainerUnit.ProtocolOrContainerID = nasMessage.PCSCFIPv4AddressDL
 	protocolOrContainerUnit.LengthOfContents = uint8(net.IPv4len)
-	logger.ConvertLog.Debugln("lengthOfContents:", protocolOrContainerUnit.LengthOfContents)
+	logger.ConvertLog.Debugw("LengthOfContents", "length_of_contents", tossilog.Lazy(protocolOrContainerUnit.LengthOfContents))
 	protocolOrContainerUnit.Contents = append(protocolOrContainerUnit.Contents, pcscfIP.To4()...)
-	logger.ConvertLog.Debugln("contents:", protocolOrContainerUnit.Contents)
+	logger.ConvertLog.Debugw("Contents", "contents", tossilog.Lazy(protocolOrContainerUnit.Contents))
 
 	protocolConfigurationOptions.ProtocolOrContainerList = append(protocolConfigurationOptions.ProtocolOrContainerList,
 		protocolOrContainerUnit)
@@ -232,14 +231,14 @@ func (protocolConfigurationOptions *ProtocolConfigurationOptions) AddDNSServerIP
 }
 
 func (protocolConfigurationOptions *ProtocolConfigurationOptions) AddIPv4LinkMTU(mtu uint16) (err error) {
-	logger.ConvertLog.Debugln("in AddIPv4LinkMTU")
+	logger.ConvertLog.Debugw("In AddIPv4LinkMTU")
 	protocolOrContainerUnit := NewProtocolOrContainerUnit()
 
 	protocolOrContainerUnit.ProtocolOrContainerID = nasMessage.IPv4LinkMTUDL
 	protocolOrContainerUnit.LengthOfContents = 2
-	logger.ConvertLog.Debugln("lengthOfContents:", protocolOrContainerUnit.LengthOfContents)
+	logger.ConvertLog.Debugw("LengthOfContents", "length_of_contents", tossilog.Lazy(protocolOrContainerUnit.LengthOfContents))
 	protocolOrContainerUnit.Contents = append(protocolOrContainerUnit.Contents, []byte{uint8(mtu >> 8), uint8(mtu & 0xff)}...)
-	logger.ConvertLog.Debugln("contents:", protocolOrContainerUnit.Contents)
+	logger.ConvertLog.Debugw("Contents", "contents", tossilog.Lazy(protocolOrContainerUnit.Contents))
 
 	protocolConfigurationOptions.ProtocolOrContainerList = append(protocolConfigurationOptions.ProtocolOrContainerList, protocolOrContainerUnit)
 	return

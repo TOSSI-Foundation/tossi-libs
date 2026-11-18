@@ -7,7 +7,7 @@ package ngapConvert
 import (
 	"encoding/binary"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
 )
 
 func PortNumberToInt(port ngapType.PortNumber) (portInt32 int32) {

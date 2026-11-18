@@ -12,6 +12,7 @@ import (
 	"os"
 	"runtime/debug"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -30,29 +31,7 @@ var (
 
 func init() {
 	atomicLevel = zap.NewAtomicLevelAt(zap.InfoLevel)
-	config := zap.Config{
-		Level:            atomicLevel,
-		Development:      false,
-		Encoding:         "console",
-		EncoderConfig:    zap.NewProductionEncoderConfig(),
-		OutputPaths:      []string{"stdout"},
-		ErrorOutputPaths: []string{"stderr"},
-	}
-
-	config.EncoderConfig.TimeKey = "timestamp"
-	config.EncoderConfig.EncodeTime = zapcore.ISO8601TimeEncoder
-	config.EncoderConfig.LevelKey = "level"
-	config.EncoderConfig.EncodeLevel = zapcore.CapitalLevelEncoder
-	config.EncoderConfig.CallerKey = "caller"
-	config.EncoderConfig.EncodeCaller = zapcore.ShortCallerEncoder
-	config.EncoderConfig.MessageKey = "message"
-	config.EncoderConfig.StacktraceKey = ""
-
-	var err error
-	log, err = config.Build()
-	if err != nil {
-		panic(err)
-	}
+	log = NewTossiLogger(atomicLevel)
 
 	DrsmLog = log.Sugar().With("component", "LIB", "category", "DRSM")
 	FsmLog = log.Sugar().With("component", "LIB", "category", "FSM")
@@ -62,7 +41,7 @@ func init() {
 }
 
 func SetLogLevel(level zapcore.Level) {
-	UtilLog.Infoln("set log level:", level)
+	UtilLog.Infow("Log level set", "level", level)
 	atomicLevel.SetLevel(level)
 }
 
@@ -74,22 +53,21 @@ func NewGinWithZap(logger *zap.SugaredLogger) *gin.Engine {
 
 func ginToZap(logger *zap.SugaredLogger) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		start := time.Now()
 		path := c.Request.URL.Path
 		raw := c.Request.URL.RawQuery
 
 		c.Next()
 
-		clientIP := c.ClientIP()
-		method := c.Request.Method
-		statusCode := c.Writer.Status()
-		errorMessage := c.Errors.ByType(gin.ErrorTypePrivate).String()
-
 		if raw != "" {
 			path = path + "?" + raw
 		}
-
-		logger.Infof("| %3d | %15s | %-7s | %s | %s",
-			statusCode, clientIP, method, path, errorMessage)
+		fields := []interface{}{"status", c.Writer.Status(), "client", c.ClientIP(),
+			"took", time.Since(start).Round(time.Microsecond)}
+		if msg := c.Errors.ByType(gin.ErrorTypePrivate).String(); msg != "" {
+			fields = append(fields, "error", msg)
+		}
+		logger.Infow(c.Request.Method+" "+path, fields...)
 	}
 }
 
@@ -110,7 +88,7 @@ func ginRecover(logger *zap.SugaredLogger) gin.HandlerFunc {
 				if logger != nil {
 					stack := string(debug.Stack())
 					if httpRequest, err := httputil.DumpRequest(c.Request, false); err != nil {
-						logger.Errorf("dump http request error: %v", err)
+						logger.Errorw("Dump http request failed", "error", err)
 					} else {
 						headers := strings.Split(string(httpRequest), "\r\n")
 						for idx, header := range headers {
@@ -121,11 +99,11 @@ func ginRecover(logger *zap.SugaredLogger) gin.HandlerFunc {
 						}
 
 						if brokenPipe {
-							logger.Errorf("%v\n%s", p, string(httpRequest))
+							logger.Errorw("Gin recover failed", "p", Text(p), "http_request", string(httpRequest))
 						} else if gin.IsDebugging() {
-							logger.Errorf("[Debugging] panic:\n%s\n%v\n%s", strings.Join(headers, "\r"), p, stack)
+							logger.Errorw("[Debugging] panic:\n\n", "join", strings.Join(headers, "\r"), "p", Text(p), "stack", stack)
 						} else {
-							logger.Errorf("panic: %v\n%s", p, stack)
+							logger.Errorw("Panic", "p", Text(p), "stack", stack)
 						}
 					}
 				}

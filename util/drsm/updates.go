@@ -5,9 +5,12 @@ package drsm
 
 import (
 	"context"
+	"sort"
+	"strconv"
+	"strings"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
@@ -120,7 +123,7 @@ func (d *Drsm) ensurePodChunksInitialized(podD *podData) {
 }
 
 func iterateChangeStream(d *Drsm, routineCtx context.Context, stream *mongo.ChangeStream) {
-	logger.DrsmLog.Debugf("iterate change stream for podData: %v", d)
+	logger.DrsmLog.Debugw("Iterate change stream", "pod_data", logger.Lazy(d))
 
 	// step 1: Get Pod Keepalive triggers and create POD table
 	// case 2: Update Global Chunk Table.
@@ -133,41 +136,41 @@ func iterateChangeStream(d *Drsm, routineCtx context.Context, stream *mongo.Chan
 	for stream.Next(routineCtx) {
 		var data bson.M
 		if err := stream.Decode(&data); err != nil {
-			logger.DrsmLog.Errorf("failed to decode stream data: %v", err)
+			logger.DrsmLog.Errorw("Failed to decode stream data", "error", err)
 			continue
 		}
 		var s streamDoc
 		bsonBytes, err := bson.Marshal(data)
 		if err != nil {
-			logger.DrsmLog.Errorf("failed to marshal stream data: %v", err)
+			logger.DrsmLog.Errorw("Failed to marshal stream data", "error", err)
 			continue
 		}
 		if err := bson.Unmarshal(bsonBytes, &s); err != nil {
-			logger.DrsmLog.Errorf("failed to unmarshal stream data: %v", err)
+			logger.DrsmLog.Errorw("Failed to unmarshal stream data", "error", err)
 			continue
 		}
 		// logger.DrsmLog.Debugf("iterate stream : ", data)
-		// logger.DrsmLog.Debugf("\ndecoded stream bson %+v \n", s)
+		// logger.DrsmLog.Debugw("\ndecoded stream bson", "s", logger.Lazy(s))
 		switch s.OpType {
 		case "insert":
 			full := &s.Full
 			switch full.Type {
 			case docTypeKeepalive:
-				// logger.DrsmLog.Debugf("insert keepalive document")
+				// logger.DrsmLog.Debugw("Insert keepalive document")
 				d.ensurePod(full)
 			case docTypeChunk:
-				// logger.DrsmLog.Debugln("insert chunk document")
+				// logger.DrsmLog.Debugw("Insert chunk document")
 				d.addChunk(full)
 			}
 		case "update":
 			// chunk ownership changed..update chunk owner
-			// logger.DrsmLog.Debugln("update operations")
+			// logger.DrsmLog.Debugw("Update operations")
 			if isChunkDoc(s.DId.Id) {
 				// update on chunkId..
 				// looks like chunk owner getting change
 				owner := s.Update.UpdFields.PodId
 				if owner == "" {
-					logger.DrsmLog.Warnf("stream(Update): missing owner in update for doc %s, operation: %+v", s.DId.Id, s.Update)
+					logger.DrsmLog.Warnw("Stream(Update): missing owner in update for doc, operation", "id", s.DId.Id, "update", logger.Text(s.Update))
 					continue
 				}
 				c := getChunkIdFromDocId(s.DId.Id)
@@ -175,7 +178,7 @@ func iterateChangeStream(d *Drsm, routineCtx context.Context, stream *mongo.Chan
 				cp, found := d.globalChunkTbl[c]
 				d.globalChunkTblMutex.Unlock()
 				if !found {
-					logger.DrsmLog.Warnf("stream(Update): chunk %d not found in global table for owner %s - will be corrected by periodic resync", c, owner)
+					logger.DrsmLog.Warnw("Stream(Update): chunk not found in global table - will be corrected by periodic resync", "c", c, "owner", owner)
 					// Without a chunk reference there is nothing to update; skip to avoid panic.
 					// The periodic checkAllChunks() will resync state from MongoDB.
 					continue
@@ -187,13 +190,13 @@ func iterateChangeStream(d *Drsm, routineCtx context.Context, stream *mongo.Chan
 					PodInstance: s.Update.UpdFields.PodInstance,
 				})
 				if !d.recordChunkOwner(owner, c, cp) {
-					logger.DrsmLog.Warnf("stream(Update): pod %s not in local map for chunk %d update - will be corrected when keepalive arrives or during periodic resync", owner, c)
+					logger.DrsmLog.Warnw("Stream(Update): pod not in local map for chunk update - will be corrected when keepalive arrives or during periodic resync", "owner", owner, "c", c)
 					// Wait for proper pod initialization via keepalive. Eventual consistency will be maintained by periodic resync and proper keepalive events.
 					continue
 				}
 			}
 		case "delete":
-			logger.DrsmLog.Debugln("delete operations")
+			logger.DrsmLog.Debugw("Delete operations")
 			if !isChunkDoc(s.DId.Id) {
 				// not chunk type doc. So its POD doc.
 				// delete only gets document id
@@ -211,17 +214,17 @@ func (d *Drsm) punchLiveness() {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 
-	logger.DrsmLog.Debugln("document expiry enabled")
+	logger.DrsmLog.Debugw("Document expiry enabled")
 	if err := d.mongo.RestfulAPICreateTTLIndexWithContext(context.Background(), d.sharedPoolName, 0, "expireAt"); err != nil {
 		// Without the index nothing expires the liveness documents, so report the
 		// failure instead of claiming that the index is already there.
-		logger.DrsmLog.Errorf("ttl index for field expireAt in collection %s is not available: %v", d.sharedPoolName, err)
+		logger.DrsmLog.Errorw("Ttl index for field expireAt in collection is not available", "shared_pool_name", d.sharedPoolName, "error", err)
 	} else {
-		logger.DrsmLog.Debugf("ttl index available for field expireAt in collection %s", d.sharedPoolName)
+		logger.DrsmLog.Debugw("Ttl index available for field expireAt in collection", "shared_pool_name", d.sharedPoolName)
 	}
 
 	for range ticker.C {
-		// logger.DrsmLog.Debugln("update keepalive time")
+		// logger.DrsmLog.Debugw("Update keepalive time")
 		filter := bson.M{fieldID: d.clientId.PodName}
 
 		timein := time.Now().Local().Add(20 * time.Second)
@@ -237,7 +240,7 @@ func (d *Drsm) punchLiveness() {
 
 		_, err := d.mongo.PutOneCustomDataStructure(d.sharedPoolName, filter, update)
 		if err != nil {
-			logger.DrsmLog.Errorf("put data failed: %v", err)
+			logger.DrsmLog.Errorw("Put data failed", "error", err)
 			// TODO : should we panic ?
 			continue
 		}
@@ -255,20 +258,20 @@ func (d *Drsm) checkAllChunks() {
 	for range ticker.C {
 		filter := bson.M{fieldType: docTypeChunk}
 		result, err := d.mongo.RestfulAPIGetMany(d.sharedPoolName, filter)
-		logger.DrsmLog.Debugf("chunk entry: %v", result)
+		logger.DrsmLog.Debugw("Chunk entry", "result", logger.Lazy(result))
 		if err == nil && result != nil {
 			for _, v := range result {
 				var s fullStream
 				bsonBytes, err := bson.Marshal(v)
 				if err != nil {
-					logger.DrsmLog.Errorf("failed to marshal chunk entry: %v", err)
+					logger.DrsmLog.Errorw("Failed to marshal chunk entry", "error", err)
 					continue
 				}
 				if err := bson.Unmarshal(bsonBytes, &s); err != nil {
-					logger.DrsmLog.Errorf("failed to unmarshal chunk entry: %v", err)
+					logger.DrsmLog.Errorw("Failed to unmarshal chunk entry", "error", err)
 					continue
 				}
-				logger.DrsmLog.Debugf("individual Chunk bson Element %v", s)
+				logger.DrsmLog.Debugw("Individual Chunk bson Element", "s", logger.Lazy(s))
 				d.addChunk(&s)
 			}
 		}
@@ -280,7 +283,7 @@ func (d *Drsm) addChunk(full *fullStream) {
 	if did == "" {
 		did = full.ChunkId
 	}
-	logger.DrsmLog.Debugf("received Chunk Doc: %v", full)
+	logger.DrsmLog.Debugw("Received Chunk Doc", "full", logger.Lazy(full))
 	cid := getChunkIdFromDocId(did)
 	o := PodId{PodName: full.PodId, PodInstance: full.PodInstance, PodIp: full.PodIp}
 	c := &chunk{Id: cid, Owner: o}
@@ -292,7 +295,7 @@ func (d *Drsm) addChunk(full *fullStream) {
 		pod = d.addPodLocked(full)
 	}
 	pod.podChunks[cid] = c
-	logger.DrsmLog.Debugf("chunk id %v, podChunks %v", cid, pod.podChunks)
+	logger.DrsmLog.Debugw("Chunk id", "cid", logger.Lazy(cid), "pod_chunks", logger.Lazy(pod.podChunks))
 	// Released before globalChunkTblMutex is taken: no path holds both locks at once.
 	d.podMapMutex.Unlock()
 
@@ -306,7 +309,7 @@ func (d *Drsm) ensurePod(full *fullStream) {
 	d.podMapMutex.Lock()
 	defer d.podMapMutex.Unlock()
 	if pod, found := d.podMap[full.PodId]; found {
-		logger.DrsmLog.Debugln("keepalive insert document: found existing podId", pod)
+		logger.DrsmLog.Debugw("Keepalive insert document: found existing podId", "pod", logger.Lazy(pod))
 		return
 	}
 	d.addPodLocked(full)
@@ -324,7 +327,7 @@ func (d *Drsm) recordChunkOwner(owner string, chunkId int32, cp *chunk) bool {
 	// Defensive: should never happen if the pod went through addPodLocked, but prevents panic
 	d.ensurePodChunksInitialized(podD)
 	podD.podChunks[chunkId] = cp // add chunk to pod
-	logger.DrsmLog.Infof("stream(Update): pod to chunk map %v", podD.podChunks)
+	logger.DrsmLog.Infow("ID block owners updated", "owner", owner, "blocks", blockList(podD.podChunks))
 	return true
 }
 
@@ -336,7 +339,7 @@ func (d *Drsm) podDownCandidate(podName string) bool {
 	defer d.podMapMutex.Unlock()
 	pod, found := d.podMap[podName]
 	if found {
-		logger.DrsmLog.Infof("Stream(Delete): Pod %v and found %v. Chunks owned by crashed pod = %v", pod, found, pod.podChunks)
+		logger.DrsmLog.Infow("Stream(Delete) and found. Chunks owned by crashed pod", "pod", logger.Text(pod), "found", logger.Text(found), "pod_chunks", logger.Text(pod.podChunks))
 	}
 	return found
 }
@@ -363,6 +366,20 @@ func (d *Drsm) addPodLocked(full *fullStream) *podData {
 	pod := &podData{PodId: podI}
 	d.ensurePodChunksInitialized(pod)
 	d.podMap[full.PodId] = pod
-	logger.DrsmLog.Infof("keepalive insert d.podMaps %v", d.podMap)
+	logger.DrsmLog.Infow("Keepalive insert d.podMaps", "pod_maps", logger.Text(d.podMap))
 	return pod
+}
+
+// blockList lists the IDs of a pod's ID blocks in order, "12345,14838,15139", for a log line.
+func blockList(chunks map[int32]*chunk) string {
+	ids := make([]int, 0, len(chunks))
+	for id := range chunks {
+		ids = append(ids, int(id))
+	}
+	sort.Ints(ids)
+	parts := make([]string, len(ids))
+	for i, id := range ids {
+		parts[i] = strconv.Itoa(id)
+	}
+	return strings.Join(parts, ",")
 }

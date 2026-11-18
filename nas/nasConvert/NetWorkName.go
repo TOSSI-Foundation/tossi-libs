@@ -6,7 +6,7 @@
 package nasConvert
 
 import (
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
 )
 
 // TS 24.501 9.11.3.35, TS 24.008 10.5.3.5a

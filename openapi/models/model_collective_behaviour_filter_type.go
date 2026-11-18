@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // CollectiveBehaviourFilterType Represents the parameter type for collective behaviour information filtering. Possible values are: - COLLECTIVE_ATTRIBUTE: Indicates that the parameter type is collective attributes. - DATA_PROCESSING: Indicates that the parameter type is data processing.

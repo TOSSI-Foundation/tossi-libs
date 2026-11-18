@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nudm_UEAU "github.com/Shiva-Marshall/Tossi-libs/openapi/Nudm_UEAU"
+import Nudm_UEAU "github.com/TOSSI-Foundation/Tossi-libs/openapi/Nudm_UEAU"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:

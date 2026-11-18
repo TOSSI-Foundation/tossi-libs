@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"testing"
 
-	openapi "github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	openapi "github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func TestProblemDetailsFromOpenAPIErrorHandlesTransportError(t *testing.T) {

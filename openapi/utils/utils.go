@@ -6,8 +6,8 @@ package utils
 import (
 	"net/http"
 
-	openapi "github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	openapi "github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 // Problem detail cause constants

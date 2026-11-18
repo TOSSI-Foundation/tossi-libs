@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Npcf_AMPolicyControl "github.com/Shiva-Marshall/Tossi-libs/openapi/Npcf_AMPolicyControl"
+import Npcf_AMPolicyControl "github.com/TOSSI-Foundation/Tossi-libs/openapi/Npcf_AMPolicyControl"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:

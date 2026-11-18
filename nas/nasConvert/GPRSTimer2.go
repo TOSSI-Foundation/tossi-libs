@@ -6,7 +6,7 @@
 package nasConvert
 
 import (
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
 )
 
 // TS 24.008 10.5.7.4, TS 24.501 9.11.2.4
@@ -16,7 +16,7 @@ func GPRSTimer2ToNas(timerValue int) (timerValueNas uint8) {
 
 	if timerValue <= 64 {
 		if timerValue%2 != 0 {
-			logger.ConvertLog.Errorln("timer Value is not multiples of 2 seconds")
+			logger.ConvertLog.Errorw("Timer Value is not multiples of 2 seconds")
 			return
 		}
 		timerValueNas = uint8(timerValue / 2)
@@ -26,7 +26,7 @@ func GPRSTimer2ToNas(timerValue int) (timerValueNas uint8) {
 			timerValueNas = (timerValueNas | 0x20) + t
 		} else {
 			if t%6 != 0 {
-				logger.ConvertLog.Errorln("timer Value is not multiples of decihours")
+				logger.ConvertLog.Errorw("Timer Value is not multiples of decihours")
 				return
 			}
 			t = t / 6

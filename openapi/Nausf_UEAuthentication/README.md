@@ -31,7 +31,7 @@ go mod tidy
 Put the package under your project folder and add the following in import:
 
 ```go
-import Nausf_UEAuthentication "github.com/Shiva-Marshall/Tossi-libs/openapi/Nausf_UEAuthentication"
+import Nausf_UEAuthentication "github.com/TOSSI-Foundation/Tossi-libs/openapi/Nausf_UEAuthentication"
 ```
 
 To use a proxy, set the environment variable `HTTP_PROXY`:

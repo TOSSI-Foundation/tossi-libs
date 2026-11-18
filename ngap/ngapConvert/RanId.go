@@ -6,13 +6,14 @@ package ngapConvert
 
 import (
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func validBitString(bitString aper.BitString, bitLength int) bool {
@@ -33,7 +34,7 @@ func RanIdToModels(ranNodeId ngapType.GlobalRANNodeID) (ranId models.GlobalRanNo
 		if ngapGnbId.GNBID.Present == ngapType.GNBIDPresentGNBID {
 			choiceGnbId := ngapGnbId.GNBID.GNBID
 			gnbId.BitLength = int32(choiceGnbId.BitLength)
-			gnbId.GNBValue = BitStringToHex(choiceGnbId)
+			gnbId.GNBValue = GnbIdToHex(choiceGnbId)
 		}
 	case ngapType.GlobalRANNodeIDPresentGlobalNgENBID:
 		ngapNgENBID := ranNodeId.GlobalNgENBID
@@ -77,7 +78,7 @@ func RanIDToNgap(modelsRanNodeId models.GlobalRanNodeId) ngapType.GlobalRANNodeI
 	var ngapRanNodeId ngapType.GlobalRANNodeID
 
 	if modelsRanNodeId.GNbId != nil && modelsRanNodeId.GNbId.BitLength != 0 {
-		bitString := HexToBitString(modelsRanNodeId.GNbId.GNBValue, int(modelsRanNodeId.GNbId.BitLength))
+		bitString := HexToGnbId(modelsRanNodeId.GNbId.GNBValue, int(modelsRanNodeId.GNbId.BitLength))
 		if validBitString(bitString, int(modelsRanNodeId.GNbId.BitLength)) {
 			ngapRanNodeId.Present = ngapType.GlobalRANNodeIDPresentGlobalGNBID
 			ngapRanNodeId.GlobalGNBID = new(ngapType.GlobalGNBID)
@@ -88,7 +89,7 @@ func RanIDToNgap(modelsRanNodeId models.GlobalRanNodeId) ngapType.GlobalRANNodeI
 			globalGNBID.GNBID.GNBID = new(aper.BitString)
 			*globalGNBID.GNBID.GNBID = bitString
 		} else {
-			logger.NgapLog.Warnf("RanIDToNgap: invalid GNBID payload %q with bit length %d", modelsRanNodeId.GNbId.GNBValue, modelsRanNodeId.GNbId.BitLength)
+			logger.NgapLog.Warnw("RanIDToNgap: invalid GNBID payload with bit length", "gnb_value", modelsRanNodeId.GNbId.GNBValue, "bit_length", modelsRanNodeId.GNbId.BitLength)
 		}
 	} else if modelsRanNodeId.GetNgeNbId() != "" {
 		globalNgENBID := &ngapType.GlobalNgENBID{PLMNIdentity: PlmnIdToNgap(modelsRanNodeId.PlmnId)}
@@ -103,7 +104,7 @@ func RanIDToNgap(modelsRanNodeId models.GlobalRanNodeId) ngapType.GlobalRANNodeI
 				ngapRanNodeId.Present = ngapType.GlobalRANNodeIDPresentGlobalNgENBID
 				ngapRanNodeId.GlobalNgENBID = globalNgENBID
 			} else {
-				logger.NgapLog.Warnf("RanIDToNgap: invalid MacroNgENBID payload %q", ngeNbIdVal)
+				logger.NgapLog.Warnw("RanIDToNgap: invalid MacroNgENBID payload", "nge_nb_id_val", ngeNbIdVal)
 			}
 		} else if strings.HasPrefix(ngeNbIdVal, "SMacroNGeNB-") {
 			bitString := HexToBitString(ngeNbIdVal[12:], 20)
@@ -114,7 +115,7 @@ func RanIDToNgap(modelsRanNodeId models.GlobalRanNodeId) ngapType.GlobalRANNodeI
 				ngapRanNodeId.Present = ngapType.GlobalRANNodeIDPresentGlobalNgENBID
 				ngapRanNodeId.GlobalNgENBID = globalNgENBID
 			} else {
-				logger.NgapLog.Warnf("RanIDToNgap: invalid ShortMacroNgENBID payload %q", ngeNbIdVal)
+				logger.NgapLog.Warnw("RanIDToNgap: invalid ShortMacroNgENBID payload", "nge_nb_id_val", ngeNbIdVal)
 			}
 		} else if strings.HasPrefix(ngeNbIdVal, "LMacroNGeNB-") {
 			bitString := HexToBitString(ngeNbIdVal[12:], 21)
@@ -125,13 +126,13 @@ func RanIDToNgap(modelsRanNodeId models.GlobalRanNodeId) ngapType.GlobalRANNodeI
 				ngapRanNodeId.Present = ngapType.GlobalRANNodeIDPresentGlobalNgENBID
 				ngapRanNodeId.GlobalNgENBID = globalNgENBID
 			} else {
-				logger.NgapLog.Warnf("RanIDToNgap: invalid LongMacroNgENBID payload %q", ngeNbIdVal)
+				logger.NgapLog.Warnw("RanIDToNgap: invalid LongMacroNgENBID payload", "nge_nb_id_val", ngeNbIdVal)
 			}
 		} else {
-			logger.NgapLog.Warnf("RanIDToNgap: unexpected NgENBID format %q", ngeNbIdVal)
+			logger.NgapLog.Warnw("RanIDToNgap: unexpected NgENBID format", "nge_nb_id_val", ngeNbIdVal)
 		}
 	} else if modelsRanNodeId.GetN3IwfId() != "" {
-		logger.NgapLog.Debugf("RanIDToNgap: converting GlobalN3IWFID %q", modelsRanNodeId.GetN3IwfId())
+		logger.NgapLog.Debugw("RanIDToNgap: converting GlobalN3IWFID", "global_n3_iwfid", modelsRanNodeId.GetN3IwfId())
 		bitLength := len(modelsRanNodeId.GetN3IwfId()) * 4
 		bitString := HexToBitString(modelsRanNodeId.GetN3IwfId(), bitLength)
 		if validBitString(bitString, bitLength) {
@@ -144,10 +145,10 @@ func RanIDToNgap(modelsRanNodeId models.GlobalRanNodeId) ngapType.GlobalRANNodeI
 			globalN3IWFID.N3IWFID.N3IWFID = new(aper.BitString)
 			*globalN3IWFID.N3IWFID.N3IWFID = bitString
 		} else {
-			logger.NgapLog.Warnf("RanIDToNgap: invalid N3IWFID payload %q", modelsRanNodeId.GetN3IwfId())
+			logger.NgapLog.Warnw("RanIDToNgap: invalid N3IWFID payload", "n3_iwf_id", modelsRanNodeId.GetN3IwfId())
 		}
 	} else {
-		logger.NgapLog.Warnf("RanIDToNgap: no supported RAN node identifier found for PLMN %+v", modelsRanNodeId.PlmnId)
+		logger.NgapLog.Warnw("RanIDToNgap: no supported RAN node identifier found", "plmn", tossilog.Text(modelsRanNodeId.PlmnId))
 	}
 
 	return ngapRanNodeId

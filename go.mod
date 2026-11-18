@@ -1,4 +1,4 @@
-module github.com/Shiva-Marshall/Tossi-libs
+module github.com/TOSSI-Foundation/Tossi-libs
 
 go 1.26.0
 

@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // OutputStrategy Represents the output strategy used for the analytics reporting. Possible values are: - BINARY: Indicates that the analytics shall only be reported when the requested level   of accuracy is reached within a cycle of periodic notification. - GRADIENT: Indicates that the analytics shall be reported according with the periodicity   irrespective of whether the requested level of accuracy has been reached or not.

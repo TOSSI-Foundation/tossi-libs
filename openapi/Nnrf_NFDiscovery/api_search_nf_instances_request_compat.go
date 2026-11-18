@@ -3,7 +3,7 @@
 
 package Nnrf_NFDiscovery
 
-import "github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+import "github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 
 func (r ApiSearchNFInstancesRequest) GetServiceNames() *[]models.ServiceName {
 	return r.serviceNames

@@ -18,7 +18,7 @@ package models
 import (
 	"encoding/json"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // DataCollectionPurpose Represents the purpose for data collection. Possible values are: - ANALYTICS_GENERATION: The data is collected for generating the analytics. - MODEL_TRAINING: The data is collected for ML model training.

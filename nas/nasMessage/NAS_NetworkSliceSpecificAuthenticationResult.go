@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
 )
 
 // NetworkSliceSpecificAuthenticationResult 8.2.33

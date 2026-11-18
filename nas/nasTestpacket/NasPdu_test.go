@@ -9,8 +9,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
 )
 
 func TestGetSecurityModeComplete(t *testing.T) {

@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // EstablishmentRejectionCause PDU Session Establishment Rejection Cause. Possible values are   - OPERATOR_DETERMINED_BARRING

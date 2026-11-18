@@ -12,7 +12,7 @@ package zuc_test
 import (
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/security/zuc"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/security/zuc"
 )
 
 func TestZuc(t *testing.T) {

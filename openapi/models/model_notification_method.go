@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // NotificationMethod Represents the notification methods that can be subscribed. Possible values are: - PERIODIC - ONE_TIME - ON_EVENT_DETECTION

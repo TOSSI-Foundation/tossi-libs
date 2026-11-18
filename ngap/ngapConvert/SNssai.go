@@ -8,10 +8,10 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func SNssaiToModels(ngapSnssai ngapType.SNSSAI) (modelsSnssai models.Snssai, err error) {
@@ -35,7 +35,7 @@ func SNssaiToNgap(modelsSnssai models.Snssai) ngapType.SNSSAI {
 	if modelsSnssai.GetSd() != "" {
 		ngapSnssai.SD = new(ngapType.SD)
 		if sdTmp, err := hex.DecodeString(modelsSnssai.GetSd()); err != nil {
-			logger.NgapLog.Warnf("decode snssai.sd failed: %+v", err)
+			logger.NgapLog.Warnw("Decode snssai.sd failed", "error", err)
 		} else {
 			ngapSnssai.SD.Value = sdTmp
 		}

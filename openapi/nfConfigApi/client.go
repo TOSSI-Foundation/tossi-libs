@@ -26,8 +26,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/logger"
 )
 
 // APIClient manages communication with the WebConsole NFConfig API API v1.0.0
@@ -68,7 +68,7 @@ func (c *APIClient) callAPI(request *http.Request) (*http.Response, error) {
 		if err != nil {
 			return nil, err
 		}
-		logger.OpenapiLog.Infof("%s", string(dump))
+		logger.OpenapiLog.Infow("Call API", "dump", string(dump))
 	}
 
 	resp, err := c.cfg.HTTPClient.Do(request)
@@ -81,7 +81,7 @@ func (c *APIClient) callAPI(request *http.Request) (*http.Response, error) {
 		if err != nil {
 			return resp, err
 		}
-		logger.OpenapiLog.Infof("%s", string(dump))
+		logger.OpenapiLog.Infow("Call API", "dump", string(dump))
 	}
 	return resp, err
 }

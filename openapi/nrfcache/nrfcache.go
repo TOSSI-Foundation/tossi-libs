@@ -12,13 +12,14 @@ import (
 	"container/heap"
 	"context"
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"reflect"
 	"sync"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_NFDiscovery"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 const (
@@ -172,7 +173,7 @@ func (c *nrfCache) handleLookup(ctx context.Context, nrfUri string, targetNfType
 		return result, nil
 	}
 
-	logger.NrfcacheLog.Warnf("cache miss for nftype %s", targetNfType)
+	logger.NrfcacheLog.Warnw("Cache miss for nftype", "target_nf_type", targetNfType)
 	searchResult, err := c.nrfDiscoveryQueryCb(ctx, nrfUri, targetNfType, requestNfType, param)
 	if err != nil {
 		return models.SearchResult{}, fmt.Errorf("NRF discovery failed: %w", err)
@@ -246,7 +247,7 @@ func (c *nrfCache) get(opts Nnrf_NFDiscovery.ApiSearchNFInstancesRequest) []mode
 
 		if cb, ok := matchFilters[element.nfProfile.GetNfType()]; ok {
 			if matchFound, err := cb(element.nfProfile, opts); err != nil {
-				logger.NrfcacheLog.Errorf("match filter error for %s: %v", element.nfProfile.GetNfInstanceId(), err)
+				logger.NrfcacheLog.Errorw("Match filter error", "nf_instance", element.nfProfile.GetNfInstanceId(), "error", err)
 			} else if matchFound {
 				nfProfiles = append(nfProfiles, *element.nfProfile)
 			}
@@ -276,14 +277,14 @@ func (c *nrfCache) remove(item *nfProfileItem) {
 
 // cleanupExpiredItems - removes the profiles with expired TTLs
 func (c *nrfCache) cleanupExpiredItems() {
-	logger.NrfcacheLog.Infoln("nrf cache: cleanup expired items")
+	logger.NrfcacheLog.Infow("Nrf cache: cleanup expired items")
 	for c.priorityQ.Len() > 0 {
 		item := c.priorityQ.at(0)
 		if !item.isExpired() {
 			break
 		}
 
-		logger.NrfcacheLog.Debugf("evicted nf instance %s", item.nfProfile.GetNfInstanceId())
+		logger.NrfcacheLog.Debugw("Evicted nf instance", "nf_instance", item.nfProfile.GetNfInstanceId())
 		c.remove(item)
 	}
 }
@@ -350,7 +351,7 @@ func (c *nrfMasterCache) getNrfCacheInstance(targetNfType models.NFType) *nrfCac
 
 	cache, exists := c.nfTypeToCacheMap[targetNfType]
 	if !exists {
-		logger.NrfcacheLog.Infof("creating cache for nftype %v", targetNfType)
+		logger.NrfcacheLog.Infow("Creating cache for nftype", "target_nf_type", tossilog.Text(targetNfType))
 		cache = newNrfCache(c.evictionInterval, c.nrfDiscoveryQueryCb)
 		c.nfTypeToCacheMap[targetNfType] = cache
 	}
@@ -432,7 +433,7 @@ func SearchNFInstances(ctx context.Context, nrfUri string, targetNfType, request
 
 	c := masterCache.getNrfCacheInstance(targetNfType)
 	if c == nil {
-		logger.NrfcacheLog.Errorf("failed to find/create cache for nfType: %v", targetNfType)
+		logger.NrfcacheLog.Errorw("Failed to find/create cache", "nf", tossilog.Text(targetNfType))
 		return nil, fmt.Errorf("unable to find/create cache for NF type: %v", targetNfType)
 	}
 
@@ -442,7 +443,7 @@ func SearchNFInstances(ctx context.Context, nrfUri string, targetNfType, request
 		return nil, fmt.Errorf("handleLookup for nfType %v failed: %w", targetNfType, err)
 	}
 	for _, np := range searchResult.GetNfInstances() {
-		logger.NrfcacheLog.Infof("%+v", np)
+		logger.NrfcacheLog.Infow("Search NF instances", "np", tossilog.Text(np))
 	}
 	return &searchResult, err
 }

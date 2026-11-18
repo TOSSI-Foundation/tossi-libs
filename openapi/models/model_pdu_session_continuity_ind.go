@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // PduSessionContinuityInd It indicates the handling of PDU session when the UE moves in and out of NB-IoT. In its absence, the local policy should be used.

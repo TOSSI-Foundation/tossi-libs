@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // ProximityCriterion Possible values are:   - VELOCITY: Velocity.   - AVG_SPD: Average speed.   - ORIENTATION: Orientation.   - TRAJECTORY: Mobility trajectory.

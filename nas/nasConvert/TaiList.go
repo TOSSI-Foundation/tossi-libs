@@ -9,8 +9,8 @@ import (
 	"encoding/hex"
 	"reflect"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 // TS 24.501 9.11.3.9
@@ -36,7 +36,7 @@ func TaiListToNas(taiList []models.Tai) []uint8 {
 
 		for _, tai := range taiList {
 			if tacBytes, err := hex.DecodeString(tai.Tac); err != nil {
-				logger.ConvertLog.Warnf("decode tac failed: %+v", err)
+				logger.ConvertLog.Warnw("Decode tac failed", "error", err)
 			} else {
 				taiListNas = append(taiListNas, tacBytes...)
 			}
@@ -45,7 +45,7 @@ func TaiListToNas(taiList []models.Tai) []uint8 {
 		for _, tai := range taiList {
 			plmnNas := PlmnIDToNas(tai.PlmnId)
 			if tacBytes, err := hex.DecodeString(tai.Tac); err != nil {
-				logger.ConvertLog.Warnf("decode tac failed: %+v", err)
+				logger.ConvertLog.Warnw("Decode tac failed", "error", err)
 			} else {
 				taiListNas = append(taiListNas, plmnNas...)
 				taiListNas = append(taiListNas, tacBytes...)

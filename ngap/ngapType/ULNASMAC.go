@@ -10,7 +10,7 @@ From ASN.1 module "NGAP-IEs" found in "38413-i10.asn1"
 package ngapType
 
 import (
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
 )
 
 type ULNASMAC struct {

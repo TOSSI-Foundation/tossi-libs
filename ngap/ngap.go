@@ -5,8 +5,8 @@
 package ngap
 
 import (
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/ngapType"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/ngapType"
 )
 
 // PPID is the decimal value as specified in TS 38.412.

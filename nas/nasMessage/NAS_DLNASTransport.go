@@ -10,7 +10,7 @@ import (
 	"encoding/binary"
 	"net"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
 )
 
 type DLNASTransport struct {

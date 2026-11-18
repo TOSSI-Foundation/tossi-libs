@@ -8,13 +8,13 @@ package nasConvert
 import (
 	"encoding/hex"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
 )
 
 func AmfIdToNas(amfId string) (amfRegionId uint8, amfSetId uint16, amfPointer uint8) {
 	amfIdBytes, err := hex.DecodeString(amfId)
 	if err != nil {
-		logger.ConvertLog.Errorf("amfId decode failed: %+v", err)
+		logger.ConvertLog.Errorw("AmfId decode failed", "error", err)
 	}
 
 	amfRegionId = amfIdBytes[0]

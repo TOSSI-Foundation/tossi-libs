@@ -18,7 +18,7 @@ package models
 import (
 	"encoding/json"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // checks if the GlobalRanNodeId type satisfies the MappedNullable interface at compile time
@@ -332,6 +332,16 @@ func (o GlobalRanNodeId) ToMap() (map[string]any, error) {
 		toSerialize["eNbId"] = o.ENbId
 	}
 	return toSerialize, nil
+}
+
+// MarshalJSON writes the TS 29.571 attribute names. The struct carries no
+// json tags, so the default encoding used the Go field names.
+func (o GlobalRanNodeId) MarshalJSON() ([]byte, error) {
+	toSerialize, err := o.ToMap()
+	if err != nil {
+		return []byte{}, err
+	}
+	return json.Marshal(toSerialize)
 }
 
 type NullableGlobalRanNodeId struct {

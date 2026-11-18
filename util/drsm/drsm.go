@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
-	MongoDBLibrary "github.com/Shiva-Marshall/Tossi-libs/util/mongoapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
+	MongoDBLibrary "github.com/TOSSI-Foundation/Tossi-libs/util/mongoapi"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
@@ -71,16 +71,16 @@ type Drsm struct {
 func (d *Drsm) DeletePod(podInstance string) {
 	filter := bson.M{fieldType: docTypeKeepalive, fieldPodInstance: podInstance}
 	if err := d.mongo.RestfulAPIDeleteMany(d.sharedPoolName, filter); err != nil {
-		logger.DrsmLog.Errorf("failed to delete PodId from DB: %v, err: %v", podInstance, err)
+		logger.DrsmLog.Errorw("Failed to delete PodId failed", "db", logger.Text(podInstance), "error", err)
 		return
 	}
-	logger.DrsmLog.Infoln("deleted PodId from DB:", podInstance)
+	logger.DrsmLog.Infow("Deleted PodId from DB", "pod_instance", logger.Text(podInstance))
 }
 
 func (d *Drsm) ConstuctDrsm(opt *Options) error {
 	if opt != nil {
 		d.mode = opt.Mode
-		logger.DrsmLog.Debugln("drsm mode set to", d.mode)
+		logger.DrsmLog.Debugw("Drsm mode set", "mode", logger.Lazy(d.mode))
 		if opt.ResIdSize > 0 {
 			d.resIdSize = opt.ResIdSize
 		} else {
@@ -89,7 +89,7 @@ func (d *Drsm) ConstuctDrsm(opt *Options) error {
 		d.resourceValidCb = opt.ResourceValidCb
 	}
 	d.chunkIdRange = 1 << (d.resIdSize - 10)
-	logger.DrsmLog.Debugf("chunkId in the range of 0 to %v", d.chunkIdRange)
+	logger.DrsmLog.Debugw("ChunkId in the range of 0", "chunk_id_range", logger.Lazy(d.chunkIdRange))
 	d.localChunkTbl = make(map[int32]*chunk)
 	d.globalChunkTbl = make(map[int32]*chunk)
 	d.podMap = make(map[string]*podData)
@@ -111,13 +111,13 @@ func (d *Drsm) ConstuctDrsm(opt *Options) error {
 			break
 		}
 		if time.Now().After(deadline) {
-			logger.DrsmLog.Errorf("drsm: mongodb not reachable after %v; goroutines will not be started", maxWait)
+			logger.DrsmLog.Errorw("Drsm: mongodb not reachable after; goroutines will not be started", "max_wait", logger.Text(maxWait))
 			return fmt.Errorf("drsm: mongodb not reachable after %v", maxWait)
 		}
-		logger.DrsmLog.Warnf("drsm: waiting for mongodb, retrying in %v", retryInterval)
+		logger.DrsmLog.Warnw("Drsm: waiting for mongodb, retrying", "retry_interval", logger.Text(retryInterval))
 		time.Sleep(retryInterval)
 	}
-	logger.DrsmLog.Debugln("mongoClient is created", d.db.Name)
+	logger.DrsmLog.Debugw("MongoClient is created", "name", logger.Lazy(d.db.Name))
 
 	go d.handleDbUpdates()
 	go d.punchLiveness()

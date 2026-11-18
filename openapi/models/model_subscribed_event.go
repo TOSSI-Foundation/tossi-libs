@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // SubscribedEvent Represents the type of UP path management events for which the AF requests to be notified. Possible values are: - UP_PATH_CHANGE: The AF requests to be notified when the UP path changes for   the PDU session.

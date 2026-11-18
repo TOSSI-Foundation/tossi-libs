@@ -7,8 +7,8 @@ package ngapConvert
 import (
 	"encoding/hex"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/aper"
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/aper"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
 )
 
 func AmfIdToNgap(amfId string) (regionId, setId, ptrId aper.BitString) {
@@ -16,12 +16,12 @@ func AmfIdToNgap(amfId string) (regionId, setId, ptrId aper.BitString) {
 	setId = HexToBitString(amfId[2:5], 10)
 	tmpByte, err := hex.DecodeString(amfId[4:])
 	if err != nil {
-		logger.NgapLog.Warnf("amfId From Models To NGAP Error: %v", err)
+		logger.NgapLog.Warnw("AmfId From Models To NGAP failed", "error", err)
 		return
 	}
 	shiftByte, err := aper.GetBitString(tmpByte, 2, 6)
 	if err != nil {
-		logger.NgapLog.Warnf("amfId From Models To NGAP Error: %v", err)
+		logger.NgapLog.Warnw("AmfId From Models To NGAP failed", "error", err)
 		return
 	}
 	ptrId.BitLength = 6

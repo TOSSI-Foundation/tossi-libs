@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
@@ -52,7 +52,7 @@ func (d *Drsm) GetNewChunk() (*chunk, error) {
 	// We got to allocate new Chunk. We should select
 	// probable chunk number
 
-	logger.DrsmLog.Infoln("allocate new chunk")
+	logger.DrsmLog.Infow("Allocate new chunk")
 	// 14 bits --- 1,2,4,8,16
 	var cn int32 = 1
 	for {
@@ -64,7 +64,7 @@ func (d *Drsm) GetNewChunk() (*chunk, error) {
 			if found {
 				continue
 			}
-			logger.DrsmLog.Debugln("found free chunk Id block", cn)
+			logger.DrsmLog.Debugw("Found free chunk Id block", "cn", logger.Lazy(cn))
 			break
 		}
 		// Let's confirm if this gets updated in DB
@@ -73,13 +73,13 @@ func (d *Drsm) GetNewChunk() (*chunk, error) {
 		update := bson.M{fieldID: docId, fieldType: docTypeChunk, "chunkId": docId, fieldPodID: d.clientId.PodName, fieldPodInstance: d.clientId.PodInstance, fieldPodIP: d.clientId.PodIp}
 		inserted := d.mongo.RestfulAPIPostOnly(d.sharedPoolName, filter, update)
 		if !inserted {
-			logger.DrsmLog.Errorf("Adding chunk %v failed. Retry again", cn)
+			logger.DrsmLog.Errorw("Adding chunk failed. Retry again", "cn", logger.Text(cn))
 			continue
 		}
 		break
 	}
 
-	logger.DrsmLog.Infof("Adding chunk %v success", cn)
+	logger.DrsmLog.Infow("Adding chunk success", "cn", logger.Text(cn))
 	c := &chunk{Id: cn}
 	c.AllocIds = make(map[int32]bool)
 	for i := range int32(1000) {
@@ -135,7 +135,7 @@ func (c *chunk) recordScanResult(id int32, free bool) {
 func (c *chunk) AllocateIntID() (int32, error) {
 	if len(c.FreeIds) == 0 {
 		err := fmt.Errorf("freeIds in chunk 0")
-		logger.DrsmLog.Errorf("%v", err)
+		logger.DrsmLog.Errorw("Allocate int ID failed", "error", err)
 		return 0, err
 	}
 	id := c.FreeIds[len(c.FreeIds)-1]
@@ -148,7 +148,7 @@ func (c *chunk) ReleaseIntID(id int32) {
 	// not efficient but we are doing cross checks
 	for _, freeid := range c.FreeIds {
 		if freeid == i {
-			logger.DrsmLog.Warnf("id %v is already freed", freeid)
+			logger.DrsmLog.Warnw("Id is already freed", "freeid", logger.Text(freeid))
 			return
 		}
 	}
@@ -166,12 +166,12 @@ func (c *chunk) ReleaseIntID(id int32) {
 
 // chunkid-123456
 func getChunkIdFromDocId(id string) int32 {
-	logger.DrsmLog.Debugf("id received: %v value", id)
+	logger.DrsmLog.Debugw("Id received value", "id", logger.Lazy(id))
 	z := strings.Split(id, "-")
 	if len(z) == 2 && z[0] == "chunkid" {
 		cid, err := strconv.ParseInt(z[1], 10, 32)
 		if err != nil {
-			logger.DrsmLog.Errorf("failed to parse chunk id from doc id %v: %v", id, err)
+			logger.DrsmLog.Errorw("Failed to parse chunk id from doc id", "id", logger.Text(id), "error", err)
 			return 0
 		}
 		return int32(cid)

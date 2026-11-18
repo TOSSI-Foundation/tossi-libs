@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
 )
 
 var perTestTraceLevel = 2

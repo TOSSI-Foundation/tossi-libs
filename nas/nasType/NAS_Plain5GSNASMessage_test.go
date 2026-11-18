@@ -8,7 +8,7 @@ package nasType_test
 import (
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
 )
 
 func TestNasTypeNewPlain5GSNASMessage(t *testing.T) {

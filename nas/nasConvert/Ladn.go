@@ -6,7 +6,7 @@
 package nasConvert
 
 import (
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 // TS 24.501 9.11.3.29 LADN indication: a sequence of length-prefixed DNN values

@@ -7,21 +7,22 @@ package nasConvert
 
 import (
 	"encoding/binary"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"strconv"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/logger"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasType"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasType"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func ModelsToSessionAMBR(ambr *models.Ambr) (sessAmbr nasType.SessionAMBR) {
-	logger.ConvertLog.Infof("%v", ambr)
+	logger.ConvertLog.Infow("Models to session AMBR", "ambr", tossilog.Text(ambr))
 
 	uplink := strings.Split(ambr.Uplink, " ")
 	if bitRate, err := strconv.ParseUint(uplink[0], 10, 16); err != nil {
-		logger.ConvertLog.Warnf("uplink AMBR parse failed: %+v", err)
+		logger.ConvertLog.Warnw("Uplink AMBR parse failed", "error", err)
 	} else {
 		var bitRateBytes [2]byte
 		binary.BigEndian.PutUint16(bitRateBytes[:], uint16(bitRate))
@@ -31,7 +32,7 @@ func ModelsToSessionAMBR(ambr *models.Ambr) (sessAmbr nasType.SessionAMBR) {
 
 	downlink := strings.Split(ambr.Downlink, " ")
 	if bitRate, err := strconv.ParseUint(downlink[0], 10, 16); err != nil {
-		logger.ConvertLog.Warnf("downlink AMBR parse failed: %+v", err)
+		logger.ConvertLog.Warnw("Downlink AMBR parse failed", "error", err)
 	} else {
 		var bitRateBytes [2]byte
 		binary.BigEndian.PutUint16(bitRateBytes[:], uint16(bitRate))

@@ -19,7 +19,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 )
 
 // TermCause Represents the cause for the analytics subscription termination request. Possible values are:   - USER_CONSENT_REVOKED: The user consent has been revoked.   - NWDAF_OVERLOAD: The NWDAF is overloaded.   - UE_LEFT_AREA: The UE has moved out of the NWDAF serving area.

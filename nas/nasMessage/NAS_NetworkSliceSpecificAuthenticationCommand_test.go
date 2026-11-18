@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/nas/nasMessage"
+	"github.com/TOSSI-Foundation/Tossi-libs/nas/nasMessage"
 )
 
 // TestNasTypeNetworkSliceSpecificAuthenticationCommandOverlengthSNSSAI guards

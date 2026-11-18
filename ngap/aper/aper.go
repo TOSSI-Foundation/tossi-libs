@@ -6,11 +6,12 @@ package aper
 
 import (
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"path"
 	"reflect"
 	"runtime"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
 	"go.uber.org/zap"
 )
 
@@ -26,12 +27,12 @@ type perBitData struct {
 
 // perTraceInner logs s with the caller at the given skip depth (0 = perTraceInner).
 func perTraceInner(level int, callerSkip int, s string) {
-	logger.AperLog.Debugf("perTrace level is %d", level)
+	logger.AperLog.Debugw("PerTrace level is", "level", level)
 	_, file, line, ok := runtime.Caller(callerSkip)
 	if !ok {
-		logger.AperLog.Debugln(s)
+		logger.AperLog.Debugw("Per trace inner", "s", tossilog.Lazy(s))
 	} else {
-		logger.AperLog.Debugf("%s (%s:%d)", s, path.Base(file), line)
+		logger.AperLog.Debugw("Per trace inner failed", "s", s, "path", path.Base(file), "line", line)
 	}
 }
 
@@ -283,7 +284,7 @@ func (pd *perBitData) parseBitString(extensed bool, lowerBoundPtr *int64, upperB
 			perTrace(1, perBitLog(uint64(ub), pd.byteOffset, pd.bitsOffset, bitString.Bytes))
 		} else {
 			if bytes, err := pd.getBitString(uint(ub)); err != nil {
-				logger.AperLog.Warnf("PD GetBitString error: %+v", err)
+				logger.AperLog.Warnw("PD GetBitString failed", "error", err)
 				return bitString, err
 			} else {
 				bitString.Bytes = bytes
@@ -561,7 +562,7 @@ func (pd *perBitData) parseSequenceOf(sizeExtensed bool, params fieldParameters,
 	var numElements uint64
 	if sizeRange > 1 {
 		if numElementsTmp, err := pd.parseConstraintValue(sizeRange); err != nil {
-			logger.AperLog.Warnf("Parse Constraint Value failed: %+v", err)
+			logger.AperLog.Warnw("Parse Constraint Value failed", "error", err)
 		} else {
 			numElements = numElementsTmp
 		}
@@ -811,7 +812,7 @@ func parseField(v reflect.Value, pd *perBitData, params fieldParameters) error {
 				}
 			} else {
 				if presentTmp, err := pd.getChoiceIndex(valueExtensible, params.valueUpperBound); err != nil {
-					logger.AperLog.Errorf("pd.getChoiceIndex Error")
+					logger.AperLog.Errorw("Pd.getChoiceIndex Error")
 				} else {
 					present = presentTmp
 				}

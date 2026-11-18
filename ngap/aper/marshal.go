@@ -9,7 +9,7 @@ import (
 	"log"
 	"reflect"
 
-	"github.com/Shiva-Marshall/Tossi-libs/ngap/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/ngap/logger"
 	"go.uber.org/zap"
 )
 
