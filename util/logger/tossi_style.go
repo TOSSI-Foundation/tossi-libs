@@ -229,7 +229,7 @@ func colourWanted() bool {
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
-// categoryNames gives the SD-Core category names their TossiCore name: capitals, at most 8 letters, one spelling for
+// categoryNames gives each category name its TossiCore name: capitals, at most 8 letters, one spelling for
 // one area. A category not listed here is shown in capitals.
 var categoryNames = map[string]string{
 	"App":             "MAIN",

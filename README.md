@@ -28,16 +28,6 @@ go get github.com/TOSSI-Foundation/Tossi-libs@v1.0.0
 
 If the repo is private, set `GOPRIVATE=github.com/TOSSI-Foundation/*` and Git credentials first.
 
-### Switch a network function to Tossi-libs
-
-```bash
-scripts/repoint-nf.sh ../crl-amf                      # use the latest Tossi-libs tag
-scripts/repoint-nf.sh ../crl-amf v1.0.0               # use a specific tag
-scripts/repoint-nf.sh ../crl-amf --local .            # use this local checkout (before tagging)
-```
-
-The script rewrites imports, removes the upstream library requirements, wires Tossi-libs into `go.mod` and runs `go mod tidy` (Go 1.26 or later).
-
 ## Build and test
 
 ```bash
