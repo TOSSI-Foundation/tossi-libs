@@ -76,18 +76,27 @@ func FormatErrorMessage(status string, v any) string {
 	metaValue := reflect.ValueOf(v).Elem()
 
 	if metaValue.Kind() == reflect.Struct {
-		field := metaValue.FieldByName("Title")
-		if field != (reflect.Value{}) {
-			str = fmt.Sprintf("%s", field.Interface())
-		}
-
-		field = metaValue.FieldByName("Detail")
-		if field != (reflect.Value{}) {
-			str = fmt.Sprintf("%s (%s)", str, field.Interface())
+		str = fieldText(metaValue.FieldByName("Title"))
+		if detail := fieldText(metaValue.FieldByName("Detail")); detail != "" {
+			str = fmt.Sprintf("%s (%s)", str, detail)
 		}
 	}
 
 	return strings.TrimSpace(fmt.Sprintf("%s %s", status, str))
+}
+
+// the text of a Title / Detail field: models have them as string or *string; a nil pointer or no field is ""
+func fieldText(field reflect.Value) string {
+	if !field.IsValid() {
+		return ""
+	}
+	if field.Kind() == reflect.Pointer {
+		if field.IsNil() {
+			return ""
+		}
+		field = field.Elem()
+	}
+	return strings.TrimSpace(fmt.Sprint(field.Interface()))
 }
 
 // Prevent trying to import "fmt"
