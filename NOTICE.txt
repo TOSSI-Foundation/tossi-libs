@@ -1,3 +1,26 @@
+TOSSI Core shared libraries (tossi-libs)
+Copyright 2026 coRAN LABS Private Limited
+Copyright 2026 TOSSI Foundation
+
+Modified by coRAN LABS Private Limited and the TOSSI Foundation, 2026. Files with
+substantial changes carry the coRAN LABS Private Limited and TOSSI Foundation copyright
+lines below the original ones; every change is recorded in the git history.
+
+cni/ contains third-party code, each part keeping its own LICENSE and headers:
+- cni/plugins/ (ipam/dhcp, ipam/static, pkg/): CNI plugins 1.9.1, Copyright CNI authors,
+  Apache-2.0 (https://github.com/containernetworking/plugins)
+- cni/sriov-cni/: SR-IOV CNI 2.10.0, Apache-2.0 (https://github.com/k8snetworkplumbingwg/sriov-cni)
+- cni/sriov-network-device-plugin/: 3.11.0, Apache-2.0
+  (https://github.com/k8snetworkplumbingwg/sriov-network-device-plugin); its test data
+  file pkg/utils/testdata/pci.ids is GPL-2.0-or-later OR BSD-3-Clause and is not shipped
+- cni/vfioveth: Copyright 2022-present Open Networking Foundation, Apache-2.0
+
+TOSSI Core is not affiliated with or endorsed by the Linux Foundation, the Open
+Networking Foundation, the Aether project, Intel, Canonical, free5GC or Edgecom.
+Their names are used only to say where the code comes from.
+
+The original notice follows, unchanged:
+---------------------------------------
 Tossi-libs
 
 This product includes the openapi, nas, ngap and util libraries from the
