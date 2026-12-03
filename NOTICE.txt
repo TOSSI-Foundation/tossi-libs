@@ -1,9 +1,8 @@
 TOSSI Core shared libraries (tossi-libs)
-Copyright 2026 coRAN LABS Private Limited
 Copyright 2026 TOSSI Foundation
 
-Modified by coRAN LABS Private Limited and the TOSSI Foundation, 2026. Files with
-substantial changes carry the coRAN LABS Private Limited and TOSSI Foundation copyright
+Modified by the TOSSI Foundation, 2026. Files with
+substantial changes carry the TOSSI Foundation copyright
 lines below the original ones; every change is recorded in the git history.
 
 cni/ contains third-party code, each part keeping its own LICENSE and headers:
