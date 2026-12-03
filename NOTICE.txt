@@ -1,9 +1,9 @@
 TOSSI Core shared libraries (tossi-libs)
 Copyright 2026 TOSSI Foundation
 
-Modified by the TOSSI Foundation, 2026. Files with
-substantial changes carry the TOSSI Foundation copyright
-lines below the original ones; every change is recorded in the git history.
+Modified by the TOSSI Foundation, 2026. Upstream files keep their original notices,
+including files the TOSSI Foundation changed; files written by the TOSSI Foundation carry
+its copyright line. Every change is recorded in the git history.
 
 cni/ contains third-party code, each part keeping its own LICENSE and headers:
 - cni/plugins/ (ipam/dhcp, ipam/static, pkg/): CNI plugins 1.9.1, Copyright CNI authors,
