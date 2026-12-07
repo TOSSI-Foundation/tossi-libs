@@ -7,3 +7,27 @@ version = 1
 path = ["go.mod", "go.sum", "VERSION"]
 SPDX-FileCopyrightText = "2026 TOSSI Foundation"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "cni/plugins/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "CNI authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "cni/sriov-cni/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "SR-IOV CNI authors (k8snetworkplumbingwg)"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "cni/sriov-network-device-plugin/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "SR-IOV Network Device Plugin authors (k8snetworkplumbingwg)"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["UPSTREAM.md", "cni/README.md", "NOTICE.txt", "openapi/generic_error_format_test.go"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 TOSSI Foundation"
+SPDX-License-Identifier = "Apache-2.0"
